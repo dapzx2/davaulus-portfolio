@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How I Built This Portfolio — Dava Ulus</title>
+  <meta name="description" content="The decisions, mistakes, and late nights behind building my portfolio site from scratch." />
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%230c0b09'/><text x='50' y='68' font-family='system-ui' font-size='56' font-weight='700' fill='%23d4a017' text-anchor='middle'>D</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600&family=DM+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css" />
+  <style>
+    .ba-enter { opacity: 0; transform: translateY(24px); animation: baFadeIn .7s cubic-bezier(.4,0,.2,1) forwards; }
+    .ba-enter-1 { animation-delay: .1s; }
+    .ba-enter-2 { animation-delay: .2s; }
+    .ba-enter-3 { animation-delay: .35s; }
+    .ba-enter-4 { animation-delay: .5s; }
+    @keyframes baFadeIn { to { opacity: 1; transform: translateY(0); } }
+    .ba-body > * { opacity: 0; transform: translateY(20px); transition: opacity .6s cubic-bezier(.4,0,.2,1), transform .6s cubic-bezier(.4,0,.2,1); }
+    .ba-body > .ba-vis { opacity: 1; transform: translateY(0); }
+    .ba-footer { opacity: 0; transform: translateY(20px); transition: opacity .6s ease, transform .6s ease; }
+    .ba-footer.ba-vis { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+
+<body>
+  <script>
+    (function(){
+      var s=localStorage.getItem('theme');
+      if(s)document.documentElement.setAttribute('data-theme',s);
+      else if(window.matchMedia('(prefers-color-scheme:light)').matches)document.documentElement.setAttribute('data-theme','light');
+    })();
+  </script>
+
+  <div class="bg-geo">
+    <div class="geo-line"></div><div class="geo-line"></div><div class="geo-line"></div>
+    <div class="geo-warm gw1"></div><div class="geo-warm gw2"></div>
+  </div>
+
+  <nav>
+    <div class="nav-inner">
+      <a href="../index.html" class="nav-logo">DAVA<em>.</em></a>
+      <div class="nav-right">
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+          <svg id="sunIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg id="moonIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        </button>
+        <a href="../index.html#blog" class="nav-hire">← Back</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="wrapper">
+    <article class="blog-article">
+      <div class="container" style="max-width:760px">
+
+        <div class="ba-meta ba-enter ba-enter-1">
+          <time>February 18, 2026</time>
+          <span>·</span>
+          <span>4 min read</span>
+        </div>
+
+        <h1 class="ba-title ba-enter ba-enter-2">How I Built This Portfolio</h1>
+
+        <div class="ba-tags ba-enter ba-enter-3">
+          <span class="blog-tag">Web Dev</span>
+          <span class="blog-tag">CSS</span>
+          <span class="blog-tag">Design</span>
+        </div>
+
+        <div class="ba-body">
+          <p>This portfolio went through three complete redesigns before it became what you see now. The first version was a plain HTML page with a white background and Times New Roman. I'm not kidding. It looked like a Word document someone accidentally uploaded to the internet.</p>
+
+          <h2>Starting Over (Twice)</h2>
+
+          <p>My second attempt used Bootstrap. It looked fine — a typical developer portfolio with a hero section, cards for projects, and a contact form. But it also looked exactly like every other Bootstrap portfolio out there. I could swap my name with anyone else's and nobody would notice the difference.</p>
+
+          <p>That's when I decided to build everything from scratch. No CSS frameworks, no templates. Just me, VS Code, and a lot of caffeine.</p>
+
+          <h2>Choosing the Right Look</h2>
+
+          <p>I spent a whole weekend browsing Awwwards, Dribbble, and other developers' portfolios for inspiration. I noticed a pattern: the ones that stuck with me all had a clear visual identity. Strong typography, limited color palette, intentional spacing.</p>
+
+          <p>I went with a dark theme as the primary design because I personally prefer browsing dark websites — easier on the eyes, especially at 2 AM when most of this was built. The gold accent color was inspired by some luxury brand websites. I wanted something that felt premium but not corporate.</p>
+
+          <h2>The Technical Decisions</h2>
+
+          <p><strong>React without a build tool.</strong> Yeah, I loaded React, ReactDOM, and Babel directly from CDN. I know this isn't how production apps should work, but for a single-page portfolio it's perfectly fine. No webpack config, no node_modules folder eating my disk space. Just open <code>index.html</code> in a browser and it works.</p>
+
+          <p><strong>CSS custom properties everywhere.</strong> Every color, font, border, and spacing is stored in CSS variables. This made adding the light theme surprisingly easy — I just overrode the variables under <code>[data-theme="light"]</code> and most of the design adapted automatically.</p>
+
+          <p><strong>No JavaScript animations library.</strong> Every animation here is CSS. The fade-up effects use IntersectionObserver. The marquee in the skills section is pure CSS keyframes. The typing animation in the hero is the only thing that needed JavaScript, and even that's just a simple <code>setTimeout</code> loop.</p>
+
+          <h2>Things That Took Way Too Long</h2>
+
+          <p>The responsive design took more time than the actual layout. Making the certificate grid work on mobile without looking cramped was painful. I ended up switching from a 3-column grid to a stacked layout, but getting the breakpoints right involved a lot of resizing my browser window back and forth.</p>
+
+          <p>The custom cursor was another time sink. Getting it to follow the mouse smoothly, scale up on hover, and not interfere with click events — all while looking good on both themes — took an entire evening.</p>
+
+          <p>And the light theme. I initially thought it would take 30 minutes. It took three days. Every section had hardcoded RGBA values optimized for dark backgrounds, and they all needed separate overrides for light mode.</p>
+
+          <h2>What I Learned</h2>
+
+          <p>Building this portfolio taught me more about CSS than any tutorial ever could. Dealing with real layout problems — not textbook exercises — is where the actual learning happens. I also got better at thinking about design systems: when you start with consistent tokens (colors, spacing, fonts), the rest falls into place much faster.</p>
+
+          <p>The biggest lesson, though, was to stop waiting for perfection. This site still has things I want to improve, but at some point you have to ship what you have and iterate.</p>
+        </div>
+
+        <div class="ba-footer">
+          <a href="../index.html#blog" class="btn-outline">← Back to all posts</a>
+        </div>
+
+      </div>
+    </article>
+  </div>
+
+  <footer>
+    <p class="fc">© 2026 <span>Dava Ulus</span>. All rights reserved.</p>
+  </footer>
+
+  <script>
+    const toggle = document.getElementById('themeToggle');
+    const sun = document.getElementById('sunIcon');
+    const moon = document.getElementById('moonIcon');
+    function updateIcons() {
+      const dark = document.documentElement.getAttribute('data-theme') !== 'light';
+      sun.style.display = dark ? '' : 'none';
+      moon.style.display = dark ? 'none' : '';
+    }
+    updateIcons();
+    toggle.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+      updateIcons();
+    });
+
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('ba-vis'); io.unobserve(e.target); } });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.ba-body > *, .ba-footer').forEach(el => io.observe(el));
+  </script>
+</body>
+
+</html>
