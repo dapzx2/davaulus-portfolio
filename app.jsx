@@ -15,24 +15,6 @@ const SKILL_CATS = [
   { num: "04", title: "OTHER SKILLS", tags: ["Responsive Web Design", "DOM Manipulation", "Object-Oriented Programming", "Artificial Intelligence"] },
 ];
 
-const PROJECTS = [
-  {
-    num: "01", title: "DNP Website",
-    desc: "A personal microsite with a digital scrapbook concept. It includes a live counter, a gallery section, and a hidden message feature. I built this project to practice HTML, CSS, and JavaScript while exploring a more personal and interactive design style.",
-    stack: ["HTML", "CSS", "JavaScript"],
-    github: "https://github.com/dapzx2/dnp",
-    live: "https://www.dnp2026.my.id/",
-    thumb: "images/preview-dnp.png"
-  },
-  {
-    num: "02", title: "100 Alasan Suka Matcha",
-    desc: "A creative landing page built around a fun matcha-themed idea. This project helped me practice page layout, content structure, and simple front-end interactions using HTML, CSS, and JavaScript.",
-    stack: ["HTML", "CSS", "JavaScript"],
-    github: "https://github.com/dapzx2/100-ALASAN-KENAPA-KAMU-HARUS-SUKA-MATCHA",
-    live: "https://sl.unsrat.ac.id/100-ALASAN-KENAPA-KAMU-HARUS-SUKA-MATCHA",
-    thumb: "images/preview-matcha.png"
-  }
-];
 
 const CERTS = [
   { org: "Dicoding", alt: false, title: "Belajar Membuat Front-End Web untuk Pemula", mats: ["BOM & DOM", "DOM Manipulation", "Event Handling", "Web Storage", "Interactive Web"], date: "Oct 2025" },
@@ -80,7 +62,6 @@ const SOCIALS = [
 
 const STATS = [
   { val: "3+", lbl: "Years" },
-  { val: "2", lbl: "Projects" },
   { val: "8", lbl: "Certificates" },
   { val: "15+", lbl: "Skills" },
 ];
@@ -88,7 +69,6 @@ const STATS = [
 const NAV_LINKS = [
   { href: "#about", text: "About" },
   { href: "#skills", text: "Skills" },
-  { href: "#projects", text: "Projects" },
   { href: "#certificates", text: "Certificates" },
   { href: "#blog", text: "Blog" },
 ];
@@ -383,7 +363,7 @@ function Hero() {
             <div className="hero-role">{typedText}<span className="typed-cursor" /></div>
             <p className="hero-desc">I am an Informatics student at Sam Ratulangi University with a focus on web development and a growing interest in Artificial Intelligence.</p>
             <div className="hero-actions">
-              <a href="#projects" className="btn-gold">View Work</a>
+              <a href="#skills" className="btn-gold">View Skills</a>
               <a href="#contact" className="btn-outline">Contact Me</a>
             </div>
             <div className="hero-numbers">
@@ -481,43 +461,11 @@ function Skills() {
   );
 }
 
-function Projects() {
-  const allStacks = [...new Set(PROJECTS.flatMap(p => p.stack))];
-  const [filter, setFilter] = useState("All");
-  const filtered = filter === "All" ? PROJECTS : PROJECTS.filter(p => p.stack.includes(filter));
-  return (
-    <section id="projects">
-      <div className="container">
-        <SectionHeader index="03 — Projects" title="What I've Built" sub="A few projects I built to practice front-end development and turn ideas into simple, working websites." />
-        <div className="project-filters fu">
-          <button className={`filter-btn${filter === "All" ? " active" : ""}`} onClick={() => setFilter("All")}>All</button>
-          {allStacks.map(s => <button className={`filter-btn${filter === s ? " active" : ""}`} key={s} onClick={() => setFilter(s)}>{s}</button>)}
-        </div>
-        <div className="projects-layout" style={{ marginTop: 16 }}>
-          {filtered.map((p, i) => (
-            <div className="proj-card gc fu" key={p.num} style={i > 0 ? { transitionDelay: `${i * 0.1}s` } : {}}>
-              <div className="proj-thumb"><img src={p.thumb} alt={p.title} loading="lazy" /></div>
-              <div className="proj-num">{p.num}</div>
-              <div className="proj-links">
-                <a href={p.github} target="_blank" rel="noopener noreferrer" className="plink">{GITHUB_ICON} GitHub</a>
-                <a href={p.live} target="_blank" rel="noopener noreferrer" className="plink">{EXTERNAL_ICON} Live Demo</a>
-              </div>
-              <h3 className="proj-title">{p.title}</h3>
-              <p className="proj-desc">{p.desc}</p>
-              <div className="proj-stack">{p.stack.map(t => <span className="st" key={t}>{t}</span>)}</div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function Certificates() {
   return (
     <section id="certificates">
       <div className="container">
-        <SectionHeader index="04 — Certificates" title={<>Training &amp;<br />Achievements</>} sub="Certificates from Dicoding, Komdigi, Digital Talent Scholarship, and RevoU as part of my learning journey in technology and software development." />
+        <SectionHeader index="03 — Certificates" title={<>Training &amp;<br />Achievements</>} sub="Certificates from Dicoding, Komdigi, Digital Talent Scholarship, and RevoU as part of my learning journey in technology and software development." />
         <div className="certs-layout fu" style={{ marginTop: 48 }}>
           {CERTS.map((c, i) => (
             <div className="cert-row" key={i}>
@@ -539,7 +487,7 @@ function Blog() {
   return (
     <section id="blog">
       <div className="container">
-        <SectionHeader index="05 — Blog" title="Latest Posts" sub="Thoughts, tutorials, and insights from my journey in technology and web development." />
+        <SectionHeader index="04 — Blog" title="Latest Posts" sub="Thoughts, tutorials, and insights from my journey in technology and web development." />
         <div className="blog-grid fu">
           {BLOG_POSTS.map((post, i) => (
             <div className="blog-card gc" key={i}>
@@ -561,7 +509,7 @@ function Contact() {
     <section id="contact">
       <div className="container">
         <div className="fu">
-          <div className="s-index">06 — Contact</div>
+          <div className="s-index">05 — Contact</div>
           <h2 className="contact-big">LET'S<br /><span className="hollow">WORK</span><br /><span className="cgold">TOGETHER</span></h2>
           <p className="s-sub" style={{ marginTop: -30, marginBottom: 48 }}>I am open to collaboration, internship opportunities, and web development projects.</p>
         </div>
@@ -584,7 +532,7 @@ function Footer() {
     <footer>
       <p className="fc">© 2026 <span>Dava Ulus</span>. All rights reserved.</p>
       <div className="fl">
-        <a href="#home">Home</a><a href="#about">About</a><a href="#projects">Projects</a><a href="#blog">Blog</a><a href="#contact">Contact</a>
+        <a href="#home">Home</a><a href="#about">About</a><a href="#blog">Blog</a><a href="#contact">Contact</a>
       </div>
     </footer>
   );
@@ -611,8 +559,6 @@ function App() {
       <About />
       <Divider />
       <Skills />
-      <Divider />
-      <Projects />
       <Divider />
       <Certificates />
       <Divider />

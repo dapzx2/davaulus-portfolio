@@ -112,10 +112,6 @@
       { num: "04", title: "OTHER SKILLS", tags: ["Responsive Web Design", "DOM Manipulation", "Object-Oriented Programming", "Artificial Intelligence"] },
     ];
 
-    const PROJECTS = [
-      { num: "01", title: "DNP Website", desc: "A personal microsite with a digital scrapbook concept. It includes a live counter, a gallery section, and a hidden message feature. I built this project to practice HTML, CSS, and JavaScript while exploring a more personal and interactive design style.", stack: ["HTML", "CSS", "JavaScript"], github: "https://github.com/dapzx2/dnp", live: "https://www.dnp2026.my.id/", thumb: "images/preview-dnp.png" },
-      { num: "02", title: "100 Alasan Suka Matcha", desc: "A creative landing page built around a fun matcha-themed idea. This project helped me practice page layout, content structure, and simple front-end interactions using HTML, CSS, and JavaScript.", stack: ["HTML", "CSS", "JavaScript"], github: "https://github.com/dapzx2/100-ALASAN-KENAPA-KAMU-HARUS-SUKA-MATCHA", live: "https://sl.unsrat.ac.id/100-ALASAN-KENAPA-KAMU-HARUS-SUKA-MATCHA", thumb: "images/preview-matcha.png" },
-    ];
 
     const CERTS = [
       { org: "Dicoding", alt: false, title: "Belajar Membuat Front-End Web untuk Pemula", mats: ["BOM & DOM", "DOM Manipulation", "Event Handling", "Web Storage", "Interactive Web"], date: "Oct 2025" },
@@ -143,8 +139,8 @@
       { name: "Facebook", handle: "facebook.com/davaulus404", url: "https://web.facebook.com/davaulus404", cls: "si-fb", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="#1877f2"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" /></svg> },
     ];
 
-    const STATS = [{ val: "3+", lbl: "Years" }, { val: "2", lbl: "Projects" }, { val: "8", lbl: "Certificates" }, { val: "15+", lbl: "Skills" }];
-    const NAV_LINKS = [{ href: "#about", text: "About" }, { href: "#skills", text: "Skills" }, { href: "#projects", text: "Projects" }, { href: "#certificates", text: "Certificates" }, { href: "#blog", text: "Blog" }];
+    const STATS = [{ val: "3+", lbl: "Years" }, { val: "8", lbl: "Certificates" }, { val: "15+", lbl: "Skills" }];
+    const NAV_LINKS = [{ href: "#about", text: "About" }, { href: "#skills", text: "Skills" }, { href: "#certificates", text: "Certificates" }, { href: "#blog", text: "Blog" }];
     const MOBILE_NAV_LINKS = [...NAV_LINKS, { href: "#contact", text: "Contact" }];
     const TYPED_ROLES = ["Web Developer", "Informatics Student", "AI Enthusiast", "Open Source Learner"];
 
@@ -428,7 +424,7 @@
 
     function useStagger() {
       useEffect(() => {
-        const grids = document.querySelectorAll('.about-grid, .blog-grid, .contact-grid, .projects-layout');
+        const grids = document.querySelectorAll('.about-grid, .blog-grid, .contact-grid');
         grids.forEach(grid => {
           const items = grid.querySelectorAll('.gc, .proj-card');
           items.forEach((item, i) => item.classList.add('stagger-' + Math.min(i + 1, 6)));
@@ -519,7 +515,7 @@
             <h1 className="hero-name">DAVA<br /><span className="line2">ULUS</span></h1>
             <div className="hero-role">{typedText}<span className="typed-cursor" /></div>
             <p className="hero-desc">I am an Informatics student at Sam Ratulangi University with a focus on web development and a growing interest in Artificial Intelligence.</p>
-            <div className="hero-actions"><a href="#projects" className="btn-gold">View Work</a><a href="#contact" className="btn-outline">Contact Me</a></div>
+            <div className="hero-actions"><a href="#skills" className="btn-gold">View Skills</a><a href="#contact" className="btn-outline">Contact Me</a></div>
             <div className="hero-numbers">{STATS.map(s => <div className="hn" key={s.lbl}><span className="hn-val" data-val={s.val}>{s.val}</span><span className="hn-lbl">{s.lbl}</span></div>)}</div>
           </div>
           <div className="fu" style={{ transitionDelay: ".2s" }}>
@@ -573,34 +569,10 @@
         </section>)
     }
 
-    function Projects() {
-      const allStacks = [...new Set(PROJECTS.flatMap(p => p.stack))];
-      const [filter, setFilter] = useState("All");
-      const filtered = filter === "All" ? PROJECTS : PROJECTS.filter(p => p.stack.includes(filter));
-      return (
-        <section id="projects"><div className="container">
-          <SH idx="03 — Projects" title="What I've Built" sub="A few projects I built to practice front-end development and turn ideas into simple, working websites." />
-          <div className="project-filters fu">
-            <button className={`filter-btn${filter === "All" ? " active" : ""}`} onClick={() => setFilter("All")}>All</button>
-            {allStacks.map(s => <button className={`filter-btn${filter === s ? " active" : ""}`} key={s} onClick={() => setFilter(s)}>{s}</button>)}
-          </div>
-          <div className="projects-layout" style={{ marginTop: 16 }}>
-            {filtered.map((p, i) => <div className="proj-card gc fu" key={p.num} style={i > 0 ? { transitionDelay: `${i * .1}s` } : {}}>
-              <div className="proj-thumb"><img src={p.thumb} alt={p.title} loading="lazy" /></div>
-              <div className="proj-num">{p.num}</div>
-              <div className="proj-links"><a href={p.github} target="_blank" rel="noopener noreferrer" className="plink">{GH_ICON} GitHub</a><a href={p.live} target="_blank" rel="noopener noreferrer" className="plink">{EXT_ICON} Live Demo</a></div>
-              <h3 className="proj-title">{p.title}</h3>
-              <p className="proj-desc">{p.desc}</p>
-              <div className="proj-stack">{p.stack.map(t => <span className="st" key={t}>{t}</span>)}</div>
-            </div>)}
-          </div>
-        </div></section>)
-    }
-
     function Certificates() {
       return (
         <section id="certificates"><div className="container">
-          <SH idx="04 — Certificates" title={<>Training &amp;<br />Achievements</>} sub="Certificates from Dicoding, Komdigi, Digital Talent Scholarship, and RevoU as part of my learning journey in technology and software development." />
+          <SH idx="03 — Certificates" title={<>Training &amp;<br />Achievements</>} sub="Certificates from Dicoding, Komdigi, Digital Talent Scholarship, and RevoU as part of my learning journey in technology and software development." />
           <div className="certs-layout fu" style={{ marginTop: 48 }}>
             {CERTS.map((c, i) => <div className="cert-row" key={i}>
               <span className={`cert-org-badge${c.alt ? ' alt' : ''}`}>{c.org}</span>
@@ -614,7 +586,7 @@
     function Blog() {
       return (
         <section id="blog"><div className="container">
-          <SH idx="05 — Blog" title="Latest Posts" sub="Thoughts, tutorials, and insights from my journey in technology and web development." />
+          <SH idx="04 — Blog" title="Latest Posts" sub="Thoughts, tutorials, and insights from my journey in technology and web development." />
           <div className="blog-grid fu">
             {BLOG_POSTS.map((post, i) => <a href={`blog/${post.slug}.html`} className="blog-card gc" key={i} style={{ textDecoration: 'none', color: 'inherit' }}>
               <div className="blog-date">{post.date} <span>·</span> {post.readTime}</div>
@@ -631,7 +603,7 @@
       return (
         <section id="contact"><div className="container">
           <div className="fu" data-scroll-anchor>
-            <div className="s-index">06 — Contact</div>
+            <div className="s-index">05 — Contact</div>
             <h2 className="contact-big">LET'S<br /><span className="hollow">WORK</span><br /><span className="cgold">TOGETHER</span></h2>
             <p className="s-sub" style={{ marginTop: -30, marginBottom: 48 }}>I am open to collaboration, internship opportunities, and web development projects.</p>
           </div>
@@ -645,7 +617,7 @@
       return (
         <footer>
           <p className="fc">© 2026 <span>Dava Ulus</span>. All rights reserved.</p>
-          <div className="fl"><a href="#home">Home</a><a href="#about">About</a><a href="#projects">Projects</a><a href="#blog">Blog</a><a href="#contact">Contact</a></div>
+          <div className="fl"><a href="#home">Home</a><a href="#about">About</a><a href="#blog">Blog</a><a href="#contact">Contact</a></div>
         </footer>)
     }
 
@@ -657,7 +629,7 @@
       return (
         <div className="wrapper">
           <div className="scroll-progress" />
-          <Navbar /><Hero /><Divider /><About /><Divider /><Skills /><Divider /><Projects /><Divider /><Certificates /><Divider /><Blog /><Divider /><Contact /><Footer /><BackToTop />
+          <Navbar /><Hero /><Divider /><About /><Divider /><Skills /><Divider /><Certificates /><Divider /><Blog /><Divider /><Contact /><Footer /><BackToTop />
         </div>
       );
     }
