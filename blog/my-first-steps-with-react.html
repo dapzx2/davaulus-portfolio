@@ -1,50 +1,9 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My First Steps with React | Dava Ulus</title><meta name="description" content="How I went from vanilla JavaScript to React.js, what confused me, and what clicked along the way."><meta property="og:title" content="My First Steps with React | Dava Ulus"><meta property="og:description" content="How I went from vanilla JavaScript to React.js, what confused me, and what clicked along the way."><meta property="og:image" content="https://davaulus.dev/images/og-image.png"><meta name="twitter:card" content="summary_large_image"><script>try{const t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch{}</script><link rel="stylesheet" href="../portfolio.css?v=icons"></head>
-<body><a class="skip" href="#main">Skip to content</a><div class="wrap"><header id="home"><a class="byline" href="../">Dava Ulus</a><nav aria-label="Main navigation"><a href="../#blog">Writing</a><a href="../#contact">Contact</a><button hidden id="theme" aria-label="Switch light or dark theme"><svg class="icon sun-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg class="icon moon-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14A8.8 8.8 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg></button></nav></header><main id="main"><article class="article"><time>March 10, 2026</time><h1>My First Steps with React</h1>
-          <p>I remember staring at a React tutorial for the first time and thinking, <em>"Why is there HTML inside JavaScript?"</em> Coming from vanilla JS where I would write <code>document.getElementById()</code> for literally everything, JSX felt wrong. But after a week of building small things, something clicked — and I haven't looked back since.</p>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My First Steps with React | Dava Ulus</title><meta name="description" content="Change a counter and see how the value on screen follows its state."><meta property="og:title" content="My First Steps with React | Dava Ulus"><meta property="og:description" content="Change a counter and see how the value on screen follows its state."><meta property="og:image" content="https://davaulus.dev/images/og-image.png"><meta name="twitter:card" content="summary_large_image"><script>try{const t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch{}</script><link rel="stylesheet" href="../portfolio.css?v=workbench"></head>
+<body><a class="skip" href="#main">Skip to content</a><div class="wrap"><header id="home"><a class="byline" href="../">Dava Ulus</a><nav aria-label="Main navigation"><a href="../#blog">Writing</a><a href="../#contact">Contact</a><button hidden id="theme" aria-label="Switch light or dark theme"><svg class="icon sun-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg class="icon moon-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14A8.8 8.8 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg></button></nav></header><main id="main"><article class="article feature"><time>March 10, 2026</time><h1>My First Steps with React</h1><p>A counter has two pieces: the value it stores and the number it displays. In React, a component can keep that value in <code>useState</code>. Clicking a button calls the setter, and React renders the component with the new value.</p><h2>What changes on a click?</h2><pre><code>const [count, setCount] = useState(0);
 
-          <h2>Why I Picked React</h2>
-
-          <p>Honestly? Because everyone kept talking about it. Every job listing I saw for front-end positions had React as a requirement. I'd already finished my Dicoding certifications for basic web development and JavaScript, so I felt ready to try a framework.</p>
-
-          <p>I also looked at Vue and Angular. Vue seemed simpler but React had more learning resources and a bigger community. Angular looked too heavy for what I needed. So React it was.</p>
-
-          <h2>The Confusing Parts</h2>
-
-          <p>I won't pretend it was easy. Here's what tripped me up:</p>
-
-          <p><strong>State confused me at first.</strong> I kept thinking of variables the old way — just reassign them and the page updates. With React, you have to use <code>useState</code> and let React decide when to re-render. I broke my counter app at least four times before I understood why <code>count = count + 1</code> doesn't work but <code>setCount(count + 1)</code> does.</p>
-
-          <p><strong>Props felt redundant.</strong> Why pass data through props when I could just use a global variable? Then I built a slightly bigger app with five components and immediately understood. Without props, everything becomes a tangled mess. It's like trying to organize your room by throwing everything on the floor.</p>
-
-          <p><strong>useEffect was the final boss.</strong> I still don't think I fully understand it, but I know enough to fetch data on mount and clean up event listeners. The dependency array is something I learned the hard way — my app kept re-rendering infinitely until I realized I was missing <code>[]</code>.</p>
-
-          <h2>What Actually Helped</h2>
-
-          <p>Here's what I wish someone told me from day one:</p>
-
-          <ul>
-            <li><strong>Build things, don't just watch tutorials.</strong> I watched hours of React content on YouTube and understood nothing. The moment I tried building a to-do list myself, concepts started making sense.</li>
-            <li><strong>Read the official docs.</strong> The new React docs (react.dev) are actually really good. They explain concepts with interactive examples.</li>
-            <li><strong>Don't try to learn everything at once.</strong> I ignored Redux, Context, and all the advanced stuff. I just focused on components, state, and props. That was enough to build real things.</li>
-          </ul>
-
-          <h2>My First Real Component</h2>
-
-          <p>The first component I was genuinely proud of was a theme toggle button. It seems simple, but it taught me:</p>
-
-          <ul>
-            <li>How to manage boolean state</li>
-            <li>How to conditionally render different icons</li>
-            <li>How to persist user preference with localStorage</li>
-            <li>How to use useEffect for side effects</li>
-          </ul>
-
-          <p>That one tiny button covered half of what I needed to know about React fundamentals. Sometimes the small projects teach you the most.</p>
-
-          <h2>Where I Am Now</h2>
-
-          <p>I'm not a React expert by any means. I can build single-page apps, handle basic state management, and work with APIs. I've used it for this portfolio site and a couple of personal projects. I'm currently trying to learn Next.js, which adds server-side rendering and routing on top of React.</p>
-
-          <p>If you're also just starting out — just build something. Anything. A weather app, a note-taking app, a simple blog. The frameworks make a lot more sense once you have a problem to solve with them.</p>
-        <p><a href="../#blog" class="icon-link"><svg class="icon " viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg> All writing</a></p></article></main><footer><span>© 2026 Dava Ulus</span><a href="#home" class="icon-link">Back to top <svg class="icon " viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4m-6 6 6-6 6 6"/></svg></a></footer></div><script>const b=document.querySelector("#theme");b.hidden=false;b.onclick=()=>{const t=getComputedStyle(document.documentElement).colorScheme==="dark"?"light":"dark";document.documentElement.dataset.theme=t;try{localStorage.setItem("theme",t)}catch{}}</script></body></html>
+return (
+  &lt;button onClick={() =&gt; setCount(n =&gt; n + 1)}&gt;
+    {count}
+  &lt;/button&gt;
+);</code></pre><p>The function passed to <code>setCount</code> receives the pending value. If two updates are queued, each adds one to the result of the previous update. The example below illustrates the same interaction using plain JavaScript.</p><section class="workbench bench-0" aria-label="State counter interactive example"><div class="bench-heading"><h2>State counter</h2><p>Change a counter and see how the value on screen follows its state.</p></div><div class="bench-demo"><div class="counter-face"><span>count</span><output id="value" aria-live="polite">0</output></div><div class="bench-controls"><button type="button" data-step="-1" aria-label="Subtract one">−1</button><button type="button" data-step="1" aria-label="Add one">+1</button><button type="button" id="reset">Reset</button></div></div></section></article><nav class="read-next" aria-label="Article navigation"><a class="next-card tone-1" href="how-i-built-this-portfolio.html"><span class="next-art" aria-hidden="true">Aa.</span><span class="next-copy"><small>Read next</small><strong>How I Built This Portfolio</strong></span><span class="next-arrow" aria-hidden="true">↗</span></a><a class="all-notes" href="../#blog">← All writing</a></nav><script>(()=>{let count=0;const render=()=>document.querySelector('#value').textContent=count;document.querySelectorAll('[data-step]').forEach(button=>button.onclick=()=>{count+=Number(button.dataset.step);render()});document.querySelector('#reset').onclick=()=>{count=0;render()};})()</script></main><footer><span>© 2026 Dava Ulus</span><a href="#home" class="icon-link">Back to top <svg class="icon " viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4m-6 6 6-6 6 6"/></svg></a></footer></div><script>const b=document.querySelector("#theme");b.hidden=false;b.onclick=()=>{const t=getComputedStyle(document.documentElement).colorScheme==="dark"?"light":"dark";document.documentElement.dataset.theme=t;try{localStorage.setItem("theme",t)}catch{}}</script></body></html>
