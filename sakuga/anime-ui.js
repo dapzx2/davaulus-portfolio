@@ -144,7 +144,7 @@ if (fx) {
       const py = clampPageY(e.clientY ? e.clientY + scrollY : center.y);
 
       if (major) {
-        triggerPop(major);
+        triggerPop(major.matches('.courses-drawer summary') ? major.querySelector('.courses-count') : major);
         if (major.matches('.cta-primary')) {
           fx.slash(center.x, center.y, { len: 88, ang: -0.32, thick: 9, life: 0.46 });
           fx.shards(px, py, { n: 5, speed: 138, size: 4.8, life: 0.64, arc: 5.5, grav: 240 });

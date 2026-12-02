@@ -519,32 +519,31 @@ summary {
   gap: 8px;
   min-height: 44px;
   padding: 8px 14px;
-  border: 1.5px solid var(--rule);
-  background: var(--surface);
+  border: 0;
+  background: transparent;
   color: var(--ink);
   font-size: 14px;
   font-weight: 650;
   text-decoration: none;
-  transition: color .26s var(--ease-smooth), background-color .16s var(--ease-smooth), border-color .26s var(--ease-smooth);
-}
-
-.signoff .links .pill {
-  background: var(--paper);
+  transition: color .26s var(--ease-smooth);
 }
 
 .links .pill::before {
   content: "";
   position: absolute;
-  inset: -1.5px;
+  inset: 0;
   z-index: -1;
-  background: var(--accent);
-  border: 2px solid var(--ink);
-  box-shadow: 4px 4px 0 var(--ink);
-  opacity: 0;
+  background: var(--surface);
+  border: 1.5px solid var(--rule);
+  box-shadow: 0 0 0 transparent;
   pointer-events: none;
-  will-change: transform, opacity;
-  transform: translate3d(3px, 4px, 0) skewX(-8deg) scale(.92);
-  transition: transform .36s var(--ease-anime), opacity .24s var(--ease-smooth);
+  will-change: transform;
+  transform: translate3d(0, 0, 0) skewX(0deg);
+  transition: transform .36s var(--ease-anime), background-color .28s var(--ease-smooth), border-color .28s var(--ease-smooth), box-shadow .3s var(--ease-smooth);
+}
+
+.signoff .links .pill::before {
+  background: var(--paper);
 }
 
 .links .pill svg {
@@ -554,14 +553,15 @@ summary {
 
 .links .pill:is(:hover, :focus-visible),
 .signoff .links .pill:is(:hover, :focus-visible) {
-  background-color: transparent;
   color: var(--on-accent);
-  border-color: transparent;
 }
 
-.links .pill:is(:hover, :focus-visible)::before {
-  opacity: 1;
-  transform: translate3d(0, 0, 0) skewX(-8deg) scale(1);
+.links .pill:is(:hover, :focus-visible)::before,
+.signoff .links .pill:is(:hover, :focus-visible)::before {
+  background: var(--accent);
+  border-color: var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  transform: translate3d(-2px, -2px, 0) skewX(-8deg);
 }
 
 .links .pill:is(:hover, :focus-visible) svg {
@@ -569,7 +569,8 @@ summary {
 }
 
 .links .pill:active::before {
-  transform: translate3d(2px, 2px, 0) skewX(-8deg) scale(.97);
+  transform: translate3d(1px, 1px, 0) skewX(-8deg) scale(.98);
+  box-shadow: 1px 1px 0 var(--ink);
   transition-duration: .12s;
 }
 
@@ -932,6 +933,7 @@ summary {
   border: 2px solid var(--ink);
   background: var(--surface);
   box-shadow: 4px 4px 0 var(--ink);
+  overflow: hidden;
 }
 
 .courses-drawer summary {
@@ -947,7 +949,11 @@ summary {
 }
 
 .courses-drawer summary:is(:hover, :focus-visible) {
-  background: var(--paper);
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+
+.courses-drawer summary:is(:hover, :focus-visible) .courses-title {
+  color: var(--accent);
 }
 
 .courses-drawer summary::-webkit-details-marker {
@@ -956,6 +962,7 @@ summary {
 
 .courses-title {
   letter-spacing: -.01em;
+  transition: color .24s var(--ease-smooth);
 }
 
 .courses-count {
@@ -1064,49 +1071,42 @@ summary {
   align-items: center;
   min-height: 36px;
   padding: 7px 14px;
-  border: 1.5px solid var(--ink);
-  background: var(--surface);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
   color: var(--ink);
-  box-shadow: 2.5px 2.5px 0 var(--ink);
   font: 700 11.5px/1 var(--mono);
   letter-spacing: .04em;
   text-transform: uppercase;
   text-decoration: none;
-  transition: color .24s var(--ease-smooth), background-color .16s var(--ease-smooth), border-color .16s var(--ease-smooth);
+  transition: color .24s var(--ease-smooth);
 }
 
 a.course-link[data-pdf-trigger] {
-  background: var(--accent);
   color: var(--on-accent);
-  border: 2px solid var(--ink);
-  box-shadow: 3px 3px 0 var(--ink);
 }
 
 .course-link::before {
   content: "";
   position: absolute;
-  inset: -1.5px;
+  inset: 0;
   z-index: -1;
-  background: var(--accent);
-  border: 2px solid var(--ink);
-  box-shadow: 4px 4px 0 var(--ink);
-  opacity: 0;
+  background: var(--surface);
+  border: 1.5px solid var(--ink);
+  box-shadow: 2.5px 2.5px 0 var(--ink);
   pointer-events: none;
-  will-change: transform, opacity;
-  transform: translate3d(3px, 4px, 0) skewX(-8deg) scale(.92);
-  transition: transform .36s var(--ease-anime), opacity .24s var(--ease-smooth);
+  will-change: transform;
+  transform: translate3d(0, 0, 0) skewX(0deg);
+  transition: transform .36s var(--ease-anime), background-color .28s var(--ease-smooth), border-color .28s var(--ease-smooth), box-shadow .3s var(--ease-smooth);
 }
 
 a.course-link[data-pdf-trigger]::before {
-  background: var(--ink);
-  border: 2px solid var(--accent);
-  box-shadow: 4px 4px 0 var(--accent);
+  background: var(--accent);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
 }
 
 .course-link:is(:hover, :focus-visible) {
-  background-color: transparent;
-  border-color: transparent;
-  box-shadow: none;
   color: var(--on-accent);
 }
 
@@ -1115,13 +1115,27 @@ a.course-link[data-pdf-trigger]:is(:hover, :focus-visible) {
 }
 
 .course-link:is(:hover, :focus-visible)::before {
-  opacity: 1;
-  transform: translate3d(0, 0, 0) skewX(-8deg) scale(1);
+  background: var(--accent);
+  border-color: var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  transform: translate3d(-2px, -2px, 0) skewX(-8deg);
+}
+
+a.course-link[data-pdf-trigger]:is(:hover, :focus-visible)::before {
+  background: var(--ink);
+  border-color: var(--accent);
+  box-shadow: 4px 4px 0 var(--accent);
+  transform: translate3d(-2px, -2px, 0) skewX(-8deg);
 }
 
 .course-link:active::before {
-  transform: translate3d(2px, 2px, 0) skewX(-8deg) scale(.97);
+  transform: translate3d(1px, 1px, 0) skewX(-8deg) scale(.98);
+  box-shadow: 1px 1px 0 var(--ink);
   transition-duration: .12s;
+}
+
+a.course-link[data-pdf-trigger]:active::before {
+  box-shadow: 1px 1px 0 var(--accent);
 }
 
 /* ---------- Contact (Selective Sakuga) ---------- */
@@ -1169,7 +1183,8 @@ a.course-link[data-pdf-trigger]:is(:hover, :focus-visible) {
   gap: 8px;
   min-height: 44px;
   padding: 8px 14px;
-  border: 1.5px solid transparent;
+  border: 0;
+  background: transparent;
   font-weight: 700;
   text-decoration: none;
   transition: color .26s var(--ease-smooth);
@@ -1178,16 +1193,15 @@ a.course-link[data-pdf-trigger]:is(:hover, :focus-visible) {
 .signoff .email::before {
   content: "";
   position: absolute;
-  inset: -1.5px;
+  inset: 0;
   z-index: -1;
-  background: var(--accent);
-  border: 2px solid var(--ink);
-  box-shadow: 4px 4px 0 var(--ink);
-  opacity: 0;
+  background: transparent;
+  border: 1.5px solid transparent;
+  box-shadow: 0 0 0 transparent;
   pointer-events: none;
-  will-change: transform, opacity;
-  transform: translate3d(3px, 4px, 0) skewX(-6deg) scale(.92);
-  transition: transform .36s var(--ease-anime), opacity .24s var(--ease-smooth);
+  will-change: transform;
+  transform: translate3d(0, 0, 0) skewX(0deg);
+  transition: transform .36s var(--ease-anime), background-color .26s var(--ease-smooth), border-color .26s var(--ease-smooth), box-shadow .3s var(--ease-smooth);
 }
 
 .signoff .email svg {
@@ -1201,8 +1215,10 @@ a.course-link[data-pdf-trigger]:is(:hover, :focus-visible) {
 }
 
 .signoff .email:is(:hover, :focus-visible)::before {
-  opacity: 1;
-  transform: translate3d(0, 0, 0) skewX(-6deg) scale(1);
+  background: var(--accent);
+  border-color: var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  transform: translate3d(-2px, -2px, 0) skewX(-6deg);
 }
 
 .signoff .email:is(:hover, :focus-visible) svg {
@@ -1210,7 +1226,8 @@ a.course-link[data-pdf-trigger]:is(:hover, :focus-visible) {
 }
 
 .signoff .email:active::before {
-  transform: translate3d(2px, 2px, 0) skewX(-6deg) scale(.97);
+  transform: translate3d(1px, 1px, 0) skewX(-6deg) scale(.98);
+  box-shadow: 1px 1px 0 var(--ink);
   transition-duration: .12s;
 }
 
