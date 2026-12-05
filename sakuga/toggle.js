@@ -3,17 +3,32 @@
 // wall-slam impact frameflash, burst behind pill, liquid droplets, shards, ticks, カチッ SFX & glint.
 (() => {
 function component(fx) {
-const { Spring, clamp, lerp, rnd, later, at, esc, burst, shards, puff, lines, ticks, wob, kira, sfx, hollow, TAU } = fx;
+const { Spring, clamp, lerp, rnd, later, at, esc, burst, shards, puff, lines, ticks, wob, kira, glint, sfx, hollow, TAU } = fx;
 
+const INKS = {
+  shu: {
+    light: { pri: '#e6392a', priShade: '#b52216', priHi: '#ff968a' },
+    dark: { pri: '#ff5442', priShade: '#b52e20', priHi: '#ff9e92', sh: '#ff5442' },
+  },
+  ruri: {
+    light: { pri: '#1d56d8', priShade: '#133b96', priHi: '#8eb4ff' },
+    dark: { pri: '#689eff', priShade: '#3263c7', priHi: '#b3cfff', sh: '#689eff' },
+  },
+  matcha: {
+    light: { pri: '#16794b', priShade: '#0e5232', priHi: '#7ee0ae' },
+    dark: { pri: '#3dd68c', priShade: '#1d9159', priHi: '#9bf0c6', sh: '#3dd68c' },
+  },
+  edo: {
+    light: { pri: '#7a28cb', priShade: '#53188f', priHi: '#cc9eff' },
+    dark: { pri: '#be82ff', priShade: '#7c44ba', priHi: '#e1c2ff', sh: '#be82ff' },
+  },
+};
 const PAL = {
   light: {
     ink: '#141311',
     track: '#d9d1c2',
     card: '#fffdf8',
     paper: '#f5f0e6',
-    pri: '#e6392a',
-    priShade: '#b52216',
-    priHi: '#ff968a',
     sh: '#141311',
     knobShade: '#d9d1c2',
   },
@@ -22,10 +37,6 @@ const PAL = {
     track: '#302c28',
     card: '#1c1a18',
     paper: '#121110',
-    pri: '#ff5442',
-    priShade: '#b52e20',
-    priHi: '#ff9e92',
-    sh: '#ff5442',
     knobShade: '#3d3731',
   },
 };
@@ -132,15 +143,23 @@ class SakugaToggle extends fx.Base {
     addEventListener('resize', this.onResize, { passive: true });
 
     this.themeObs = new MutationObserver(() => { this.dirty = true; this.wake(); });
-    this.themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    this.themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-ink', 'data-style'] });
+    this.onStyleChange = () => {
+      if (!this.cv || !this.ctx || !this.pos) return;
+      this.sizeCanvas();
+      this.dirty = true;
+      this.frame(0);
+      this.wake();
+    };
+    document.addEventListener('stylechange', this.onStyleChange);
 
     this.b.addEventListener('pointerdown', () => {
       if (this.disabled) return;
-      this.sq.to = 0.84;
-      this.coil.to = this.checked ? 0.12 : -0.12;
+      this.sq.to = fx.glass ? 0.86 : 0.84;
+      this.coil.to = fx.glass ? 0 : (this.checked ? 0.12 : -0.12);
       this.dirty = true;
       this.wake();
-      if (!fx.calm && fx.now - this.lastFx >= 0.22) {
+      if (!fx.glass && !fx.calm && fx.now - this.lastFx >= 0.22) {
         const c = at(this.b, 0.5, 0.65);
         ticks(c.x + (this.checked ? 18 : -18), c.y + 12, { dir: this.checked ? 0.5 : 2.6, n: 2, r: 4, len: 10, fan: 0.4, life: 0.24 });
         wob(c.x + (this.checked ? 34 : -34), c.y + 4, { dir: this.checked ? 1 : -1, r: 7, life: 0.24 });
@@ -166,6 +185,7 @@ class SakugaToggle extends fx.Base {
     super.disconnectedCallback();
     clearTimeout(this.resizeTimer);
     removeEventListener('resize', this.onResize);
+    if (this.onStyleChange) document.removeEventListener('stylechange', this.onStyleChange);
     this.themeObs?.disconnect();
   }
 
@@ -199,6 +219,26 @@ class SakugaToggle extends fx.Base {
       return;
     }
 
+    if (fx.glass) {
+      this.pos.to = on ? 1 : 0;
+      this.pos.v = dir * Math.max(3.6, Math.abs(this.pos.v));
+      this.flood.to = on ? 1 : 0;
+      this.pop.x = 1;
+      this.slamPending = false;
+      this.dirty = true;
+
+      if (fx.now - this.lastFx >= 0.2) {
+        this.lastFx = fx.now;
+        const isPinned = Boolean(this.closest('.mast, .anime-drawer, .pdf-modal'));
+        const r = this.b.getBoundingClientRect();
+        const gx = (isPinned ? r.left : r.left + scrollX) + r.width * 0.5 + dir * 10;
+        const gy = (isPinned ? r.top : r.top + scrollY) + r.height * 0.5;
+        const run = (fn) => (isPinned && fx.fixed ? fx.fixed(fn) : fn());
+        run(() => glint(gx, gy, { r: 15, life: 0.26 }));
+      }
+      return;
+    }
+
     // Launch fast dash & liquid wave
     this.pos.to = on ? 1 : 0;
     this.pos.v = dir * Math.max(4.5, Math.abs(this.pos.v));
@@ -218,6 +258,7 @@ class SakugaToggle extends fx.Base {
   }
 
   impact(dir, seq) {
+    if (fx.glass) return;
     this.invT = 0.08;
     this.slam.x = 1;
     this.shift.x = dir * 3.8;
@@ -287,7 +328,7 @@ class SakugaToggle extends fx.Base {
     if (!moving && !this.slamPending) return false;
   }
 
-  drawIcon(ctx, isMoon, x, y, r, color, alpha, rot) {
+  drawIcon(ctx, isMoon, x, y, r, color, alpha, rot, lw = 1.75) {
     if (alpha <= 0.02) return;
     ctx.save();
     ctx.globalAlpha = alpha;
@@ -295,7 +336,7 @@ class SakugaToggle extends fx.Base {
     ctx.rotate(rot);
     ctx.strokeStyle = color;
     ctx.fillStyle = color;
-    ctx.lineWidth = 1.75;
+    ctx.lineWidth = lw;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     if (!isMoon) {
@@ -319,11 +360,146 @@ class SakugaToggle extends fx.Base {
     ctx.restore();
   }
 
+  drawGlass(ctx, pal, dark) {
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    ctx.clearRect(0, 0, CW, CH);
+
+    // 58x32 logical iOS 26 / Glisse switch box centered inside 96x60 canvas
+    const ox = (CW - 58) / 2, oy = (CH - 32) / 2;
+    const tx = 2, ty = 2, tw = 54, th = 28, tr = 14;
+    const p = clamp(this.pos.x, 0, 1);
+    const kp = clamp(this.pos.x, -0.04, 1.04);
+    const accent = fx.P?.accent || pal.pri;
+
+    ctx.save();
+    ctx.translate(ox, oy);
+
+    // 1. Recessed iOS 26 capsule track (clipped, zero shadowBlur)
+    ctx.save();
+    roundRectPath(ctx, tx, ty, tw, th, tr);
+    ctx.clip();
+
+    ctx.fillStyle = dark ? 'rgba(120, 120, 128, 0.34)' : 'rgba(120, 120, 128, 0.20)';
+    ctx.fillRect(tx, ty, tw, th);
+
+    if (p > 0.004) {
+      ctx.save();
+      ctx.globalAlpha = p;
+      ctx.fillStyle = accent;
+      ctx.fillRect(tx, ty, tw, th);
+      ctx.restore();
+    }
+
+    // Subtle recessed top inner depth gradient
+    const depth = ctx.createLinearGradient(0, ty, 0, ty + 6);
+    depth.addColorStop(0, dark ? 'rgba(0, 0, 0, 0.24)' : 'rgba(0, 0, 0, 0.07)');
+    depth.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = depth;
+    ctx.fillRect(tx, ty, tw, 6);
+
+    // Minimal optical track sun/moon cues (left sun when dark/ON, right moon when light/OFF)
+    this.drawIcon(ctx, false, 12.5, 16, 4.4, '#ffffff', 0.86 * p, 0, 1.35);
+    this.drawIcon(ctx, true, 45.5, 16, 4.4, dark ? 'rgba(255, 255, 255, 0.56)' : 'rgba(29, 29, 31, 0.42)', 1 - p, 0, 1.35);
+
+    ctx.restore(); // end track clip
+
+    // 2. Crisp 1px inner specular rim around track
+    roundRectPath(ctx, tx + 0.5, ty + 0.5, tw - 1, th - 1, tr - 0.5);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = dark
+      ? `rgba(255, 255, 255, ${lerp(0.14, 0.22, p).toFixed(3)})`
+      : `rgba(255, 255, 255, ${lerp(0.68, 0.38, p).toFixed(3)})`;
+    ctx.stroke();
+
+    // 3. iOS 26 Capsule Pill Thumb (31x24, r=12) + Signature Glisse Liquid-Lens Morph
+    const cx = lerp(19.5, 38.5, kp);
+    const cy = 16;
+    const kw = 31, kh = 24, kr = 12;
+    const kx0 = -kw / 2, ky0 = -kh / 2;
+    const lens = clamp(Math.abs(this.pos.v) * 0.09 + Math.max(0, 1 - this.sq.x) * 3.2, 0, 1);
+    const ksx = 1 + 0.10 * lens;
+    const ksy = 1 + 0.06 * lens;
+    const fillA = 1 - 0.62 * lens;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(ksx, ksy);
+
+    // Single lightweight drop shadow on the capsule thumb
+    ctx.save();
+    ctx.shadowColor = dark
+      ? `rgba(0, 0, 0, ${lerp(0.38, 0.26, lens).toFixed(3)})`
+      : `rgba(0, 0, 0, ${lerp(0.16, 0.12, lens).toFixed(3)})`;
+    ctx.shadowBlur = lerp(4, 6, lens);
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = lerp(1.5, 2.5, lens);
+    roundRectPath(ctx, kx0, ky0, kw, kh, kr);
+    ctx.fillStyle = `rgba(255, 255, 255, ${fillA.toFixed(3)})`;
+    ctx.fill();
+    ctx.restore();
+
+    // Hairline top sheen inside capsule thumb
+    ctx.save();
+    roundRectPath(ctx, kx0 + 0.5, ky0 + 0.5, kw - 1, kh - 1, kr - 0.5);
+    ctx.clip();
+    const sheen = ctx.createLinearGradient(0, ky0, 0, ky0 + 8);
+    sheen.addColorStop(0, `rgba(255, 255, 255, ${lerp(0.92, 0.76, lens).toFixed(3)})`);
+    sheen.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = sheen;
+    ctx.fillRect(kx0, ky0, kw, 8);
+    ctx.restore();
+
+    // Subtle capsule resting edge definition
+    roundRectPath(ctx, kx0, ky0, kw, kh, kr);
+    ctx.lineWidth = 0.75;
+    ctx.strokeStyle = dark
+      ? `rgba(255, 255, 255, ${lerp(0.18, 0.42, lens).toFixed(3)})`
+      : `rgba(0, 0, 0, ${lerp(0.06, 0.04, lens).toFixed(3)})`;
+    ctx.stroke();
+
+    // Glisse liquid-lens Fresnel white specular rim + subtle cyan/coral dispersion rim
+    if (lens > 0.05) {
+      ctx.save();
+      ctx.globalAlpha = 0.44 * lens;
+      const disp = ctx.createLinearGradient(kx0, ky0, kx0 + kw, ky0 + kh);
+      disp.addColorStop(0, '#7dd3fc');
+      disp.addColorStop(0.42, 'rgba(255, 255, 255, 0.22)');
+      disp.addColorStop(0.58, 'rgba(255, 255, 255, 0.22)');
+      disp.addColorStop(1, '#fda4af');
+      roundRectPath(ctx, kx0 + 0.6, ky0 + 0.6, kw - 1.2, kh - 1.2, kr - 0.6);
+      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = disp;
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      ctx.globalAlpha = 0.88 * lens;
+      roundRectPath(ctx, kx0 + 0.5, ky0 + 0.5, kw - 1, kh - 1, kr - 0.5);
+      ctx.lineWidth = 1.15;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Crisp sun/moon glyph inside pearl capsule (recedes slightly during liquid-lens translucency)
+    const moonA = clamp((kp - 0.35) / 0.35, 0, 1);
+    const glyphFade = 1 - 0.55 * lens;
+    const glyphRot = clamp(this.pos.v * 0.025, -0.22, 0.22);
+    this.drawIcon(ctx, false, 0, 0, 4.9, '#1d1d1f', (1 - moonA) * glyphFade, glyphRot, 1.4);
+    this.drawIcon(ctx, true, 0, 0, 4.9, '#1d1d1f', moonA * glyphFade, glyphRot, 1.4);
+
+    ctx.restore();
+    ctx.restore();
+  }
+
   draw() {
     const ctx = this.ctx;
     if (!ctx || !this.dpr) return;
     const dark = document.documentElement.dataset.theme === 'dark';
-    const pal = PAL[dark ? 'dark' : 'light'];
+    const mode = dark ? 'dark' : 'light';
+    const ink = INKS[document.documentElement.dataset.ink] || INKS.shu;
+    const pal = { ...PAL[mode], ...ink[mode] };
+    if (fx.glass) { this.drawGlass(ctx, pal, dark); return; }
     const inv = this.invT > 0;
 
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);

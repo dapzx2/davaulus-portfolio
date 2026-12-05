@@ -24,22 +24,40 @@ class Spring {
 // ───────── the palette ─────────
 // P dynamically follows the active Light/Dark theme; the CSS variables below are the default tokens.
 const isDark = () => document.documentElement.dataset.theme === 'dark';
+const getInk = () => document.documentElement.dataset.ink || 'shu';
+const isGlass = () => document.documentElement.dataset.style === 'glass';
+const INKS = {
+  shu: { light: { accent: '#e6392a', shade: '#f0b8b0' }, dark: { accent: '#ff5442', shade: '#6e2a22' } },
+  ruri: { light: { accent: '#1d56d8', shade: '#b3caf8' }, dark: { accent: '#689eff', shade: '#233f78' } },
+  matcha: { light: { accent: '#16794b', shade: '#addbc4' }, dark: { accent: '#3dd68c', shade: '#1c573b' } },
+  edo: { light: { accent: '#7a28cb', shade: '#d3b3f5' }, dark: { accent: '#be82ff', shade: '#4a2675' } },
+};
+const GLASS_INKS = {
+  shu: { light: { accent: '#ff3b30', shade: '#ffb3ae' }, dark: { accent: '#ff453a', shade: '#6e2521' } },
+  ruri: { light: { accent: '#007aff', shade: '#a6d0ff' }, dark: { accent: '#0a84ff', shade: '#1c3e6b' } },
+  matcha: { light: { accent: '#34c759', shade: '#aeeec0' }, dark: { accent: '#30d158', shade: '#194f28' } },
+  edo: { light: { accent: '#5856d6', shade: '#c2c1f7' }, dark: { accent: '#5e5ce6', shade: '#2e2d6e' } },
+};
 const PAL = {
-  light: { fill: '#f5f0e6', shade: '#f0b8b0', line: '#e6392a', accent: '#e6392a', ink: '#141311', sfx: ['#141311', '#f5f0e6'] },
-  dark: { fill: '#1c1a18', shade: '#6e2a22', line: '#ff5442', accent: '#ff5442', ink: '#f3eee4', sfx: ['#f3eee4', '#121110'] },
+  light: { fill: '#f5f0e6', ink: '#141311', sfx: ['#141311', '#f5f0e6'] },
+  dark: { fill: '#1c1a18', ink: '#f3eee4', sfx: ['#f3eee4', '#121110'] },
+};
+const inkTone = () => {
+  const bank = isGlass() ? GLASS_INKS : INKS;
+  return (bank[getInk()] || bank.shu)[isDark() ? 'dark' : 'light'];
 };
 const P = {
   get fill() { return PAL[isDark() ? 'dark' : 'light'].fill; },
-  get shade() { return PAL[isDark() ? 'dark' : 'light'].shade; },
-  get line() { return PAL[isDark() ? 'dark' : 'light'].line; },
-  get accent() { return PAL[isDark() ? 'dark' : 'light'].accent; },
+  get shade() { return inkTone().shade; },
+  get line() { return inkTone().accent; },
+  get accent() { return inkTone().accent; },
   get ink() { return PAL[isDark() ? 'dark' : 'light'].ink; },
   get sfx() { return PAL[isDark() ? 'dark' : 'light'].sfx; },
 };
 const VARS = '--sk-card:#fffdf8;--sk-ink:#141311;--sk-dim:#5c564c;--sk-soft:#e6392a;--sk-pri:#e6392a;--sk-pri-ink:#141311;--sk-acc:#e6392a;--sk-track:#d9d1c2;--sk-r:15px;--sk-bw:2.5px;--sk-sh:4px 4px 0 #141311;--sk-btn-sh:var(--sk-sh);--sk-btn-line:var(--sk-ink);--sk-alt-sh:var(--sk-sh);--sk-alt-line:var(--sk-ink);--sk-tick:var(--sk-ink);--sk-fill:var(--sk-acc);--sk-on-pri:#fffdf8;';
 // :where() keeps these at no specificity, so a page's own :root { --sk-acc: ... } wins.
 const pageCss = `:where(:root){${VARS}}
-canvas.sakuga-fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483000;contain:strict;will-change:contents}`;
+canvas.sakuga-fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483000;contain:strict}`;
 document.head.append(Object.assign(document.createElement('style'), { textContent: pageCss }));
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -53,40 +71,35 @@ const front = { c: null, g: null, live: [], dirty: false, rect: null, hideTimer:
 function ensureFront() {
   if (front.c || !document.body) return;
   front.c = Object.assign(document.createElement('canvas'), { className: 'sakuga-fx' }); front.c.setAttribute('aria-hidden', 'true');
-  front.c.style.visibility = 'hidden';
+  front.c.style.display = 'none';
   document.body.append(front.c); front.g = front.c.getContext('2d'); size();
 }
-function warmFront() {
-  if ('requestIdleCallback' in window) requestIdleCallback(ensureFront, { timeout: 600 });
-  else setTimeout(ensureFront, 350);
-}
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', warmFront, { once: true });
-else warmFront();
 function size() {
-  const raw = devicePixelRatio || 1;
-  frontDpr = Math.min(1.25, raw);
-  backDpr = Math.min(1.5, raw);
+  frontDpr = 1;
+  backDpr = 1;
   if (front.c) { front.c.width = Math.round(innerWidth * frontDpr); front.c.height = Math.round(innerHeight * frontDpr); }
   for (const L of layers) L.rect = null;
 }
 let resizeT = 0;
 addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(size, 120); }, { passive: true });
 function backLayer(canvas) {
-  canvas.style.visibility = 'hidden';
+  canvas.style.display = 'none';
   const L = { c: canvas, g: canvas.getContext('2d'), live: [], dirty: false, rect: null, hideTimer: 0 };
   layers.push(L);
   return L;
 }
-const MAX_LIVE = 24;
+const MAX_LIVE = 14;
+let fixedMode = false;
+const fixed = (fn) => { const prev = fixedMode; fixedMode = true; try { return fn(); } finally { fixedMode = prev; } };
 const add = (life, draw, L) => {
-  const p = { t: 0, life, draw };
+  const p = { t: 0, life, draw, fixed: fixedMode && (!L || L === front) };
   if (!calm) {
     L = L || front;
     if (L === front) ensureFront();
     else L.rect = null;
     clearTimeout(L.hideTimer);
     L.hideTimer = 0;
-    if (L.c && L.c.style.visibility !== 'visible') L.c.style.visibility = 'visible';
+    if (L.c && L.c.style.display === 'none') L.c.style.display = '';
     if (L === front && L.live.length >= MAX_LIVE) {
       let excess = L.live.length - MAX_LIVE + 1;
       for (let i = 0; i < L.live.length && excess > 0; i++) {
@@ -123,16 +136,16 @@ function tick(dt) {
     g = L.g; g.setTransform(ldpr, 0, 0, ldpr, 0, 0); g.clearRect(0, 0, L.c.width / ldpr, L.c.height / ldpr);
     g.translate(-ox, -oy); g.lineJoin = g.lineCap = 'round';
     L.live = L.live.filter((p) => !p.dead && (p.t += dt) < p.life);
-    for (const p of L.live) { g.save(); p.draw(p.t / p.life, p.t, dt); g.restore(); }
+    for (const p of L.live) {
+      g.save();
+      if (p.fixed) g.setTransform(ldpr, 0, 0, ldpr, 0, 0);
+      p.draw(p.t / p.life, p.t, dt);
+      g.restore();
+    }
     L.dirty = L.live.length > 0;
     if (!L.dirty) {
       L.rect = null;
-      if (!L.hideTimer && L.c.style.visibility !== 'hidden') {
-        L.hideTimer = setTimeout(() => {
-          L.hideTimer = 0;
-          if (!L.live.length && !L.dirty && L.c) L.c.style.visibility = 'hidden';
-        }, 1500);
-      }
+      if (L.c && L.c.style.display !== 'none') L.c.style.display = 'none';
     }
   }
 }
@@ -162,15 +175,15 @@ function start() { if (running) return; running = true; last = 0; requestAnimati
 // circles drawn as one shape: outline, shadow tone, then the light side slid up and to the left
 function blob(cs, lw = 1.5, _, { lx = -1, arcs = false, deep = 1 } = {}) {
   const u = new Path2D(); for (const [x, y, r] of cs) if (r > 0.3) { u.moveTo(x + r, y); u.arc(x, y, r, 0, TAU); }
-  g.save(); g.lineWidth = lw * 2; g.strokeStyle = P.line; g.stroke(u); g.restore();
-  g.save(); g.fillStyle = P.shade; g.fill(u); g.clip(u); const r = cs[0] ? cs[0][2] : 8;
-  g.save(); g.translate(lx * r * 0.2 * deep, -r * 0.26 * deep); g.fillStyle = P.fill; g.fill(u); g.restore();
-  if (arcs) { g.strokeStyle = P.line; g.lineWidth = lw * 0.75; g.beginPath(); for (const [x, y, rr] of cs) if (rr > 3) { g.moveTo(x + Math.cos(-2.7) * rr, y + Math.sin(-2.7) * rr); g.arc(x, y, rr, -2.7, -0.5); } g.stroke(); }   // the cumulus lines inside the cloud
+  g.save(); g.lineWidth = lw * 2; g.strokeStyle = P.line; g.stroke(u);
+  g.fillStyle = P.shade; g.fill(u);
+  const r = cs[0] ? cs[0][2] : 8;
+  g.translate(lx * r * 0.14 * deep, -r * 0.18 * deep); g.fillStyle = P.fill; g.fill(u);
   g.restore();
+  if (arcs) { g.strokeStyle = P.line; g.lineWidth = lw * 0.75; g.beginPath(); for (const [x, y, rr] of cs) if (rr > 3) { g.moveTo(x + Math.cos(-2.7) * rr, y + Math.sin(-2.7) * rr); g.arc(x, y, rr, -2.7, -0.5); } g.stroke(); }
 }
 function shape(path, lw = 1.5, off = 3, fill = P.fill) {
-  g.save(); g.lineWidth = lw * 2; g.strokeStyle = P.line; g.stroke(path); g.restore();
-  g.save(); g.fillStyle = P.shade; g.fill(path); g.clip(path); g.translate(-off * 0.7, -off); g.fillStyle = fill; g.fill(path); g.restore();
+  g.save(); g.lineWidth = lw * 2; g.strokeStyle = P.line; g.stroke(path); g.fillStyle = fill; g.fill(path); g.restore();
 }
 // a puff of smoke: lobes swell out with a little overshoot, roll, and shrink away
 function puff(x, y, { n = 5, size = 13, vx = 0, vy = -18, life = 0.8, spread = 1 } = {}) {
@@ -203,7 +216,7 @@ function shards(x, y, { n = 7, speed = 190, size = 5, life = 0.75, dir = -Math.P
     });
   }
 }
-function ring(x, y, { rx = 40, ry = 12, life = 0.5, w = 5 } = {}) {
+function ring(x, y, { r = 15, rx = r, ry = r, life = 0.36, w = 2.4 } = {}) {
   add(life, (k) => { const s = out(k), lw = w * (1 - k); g.beginPath(); g.ellipse(x, y, rx * (0.3 + s), ry * (0.3 + s), 0, 0, TAU); g.strokeStyle = P.line; g.lineWidth = lw + 2.4; g.stroke(); g.strokeStyle = P.fill; g.lineWidth = lw; if (lw > 0.3) g.stroke(); });
 }
 // a splash crown: tongues of water rise out of a line and fall back with foam on their tips, drops fly
@@ -244,8 +257,8 @@ function ticks(x, y, { n = 3, r = 16, len = 9, dir = -0.9, life = 0.4, fan = 0.4
 function donut(x, y, { r = 20, vx = 30, vy = -50, life = 1, tilt = -0.25 } = {}) {
   const ph = rnd(TAU);
   add(life, (k, t) => { const s = back(clamp(t / 0.22)) * (1 - inn(clamp((k - 0.6) / 0.4))), px = x + vx * out(k) * life, py = y + vy * out(k) * life, hole = 0.42 + 0.22 * k, p = new Path2D(); if (s < 0.03) return;
-    for (const [m, bump] of [[1, 0.09], [hole, 0.05]]) for (let i = 0; i <= 48; i++) { const a = i / 48 * TAU, rr = r * s * m * (1 + bump * Math.sin(a * 9 + ph + t * 2)), ex = Math.cos(a) * rr, ey = Math.sin(a) * rr * 0.52; p[i ? 'lineTo' : 'moveTo'](px + ex * Math.cos(tilt) - ey * Math.sin(tilt), py + ex * Math.sin(tilt) + ey * Math.cos(tilt)); }
-    g.save(); g.lineWidth = 3; g.strokeStyle = P.line; g.stroke(p); g.restore(); g.save(); g.fillStyle = P.shade; g.fill(p, 'evenodd'); g.clip(p, 'evenodd'); g.translate(r * 0.06, -r * 0.2); g.fillStyle = P.fill; g.fill(p, 'evenodd'); g.restore(); });
+    for (const [m, bump] of [[1, 0.09], [hole, 0.05]]) for (let i = 0; i <= 24; i++) { const a = i / 24 * TAU, rr = r * s * m * (1 + bump * Math.sin(a * 9 + ph + t * 2)), ex = Math.cos(a) * rr, ey = Math.sin(a) * rr * 0.52; p[i ? 'lineTo' : 'moveTo'](px + ex * Math.cos(tilt) - ey * Math.sin(tilt), py + ex * Math.sin(tilt) + ey * Math.cos(tilt)); }
+    g.save(); g.lineWidth = 3; g.strokeStyle = P.line; g.stroke(p); g.fillStyle = P.fill; g.fill(p, 'evenodd'); g.restore(); });
 }
 // wobble marks: the two little arcs beside something that has just stopped
 function wob(x, y, { dir = 1, r = 16, life = 0.45 } = {}) {
@@ -255,6 +268,20 @@ function wob(x, y, { dir = 1, r = 16, life = 0.45 } = {}) {
 function kira(x, y, { r = 9, life = 0.6, col } = {}) {
   add(life, (k, t) => { const s = r * Math.sin(k * Math.PI) ** 0.6, q = s * 0.16, p = new Path2D(); g.translate(x, y); g.rotate(Math.sin(t * 3) * 0.2); p.moveTo(0, -s); p.quadraticCurveTo(q, -q, s * 0.7, 0); p.quadraticCurveTo(q, q, 0, s); p.quadraticCurveTo(-q, q, -s * 0.7, 0); p.quadraticCurveTo(-q, -q, 0, -s);
     g.save(); g.fillStyle = col || P.fill; g.fill(p); g.restore(); g.strokeStyle = P.accent; g.lineWidth = 2; g.stroke(p); });
+}
+// optical Liquid Glass caustic ripple: restrained concentric specular arc + subtle accent outer ring
+function glint(x, y, { r = 18, life = 0.26, layer } = {}) {
+  add(life, (k) => {
+    const s = out(k), fade = Math.max(0, 1 - s);
+    if (fade < 0.01) return;
+    const R = r * (0.34 + s * 0.96), rIn = r * (0.24 + s * 0.74);
+    g.beginPath(); g.arc(x, y, R, 0, TAU);
+    g.strokeStyle = P.accent; g.lineWidth = Math.max(0.5, 1.4 * (1 - k * 0.35)); g.globalAlpha = 0.22 * fade; g.stroke();
+    g.beginPath(); g.arc(x, y, R, -2.45, -0.82);
+    g.strokeStyle = '#ffffff'; g.lineWidth = 1.1; g.globalAlpha = (isDark() ? 0.65 : 0.8) * fade; g.stroke();
+    g.beginPath(); g.arc(x, y, rIn, 0, TAU);
+    g.strokeStyle = '#ffffff'; g.lineWidth = Math.max(0.5, 1.1 * (1 - k * 0.3)); g.globalAlpha = (isDark() ? 0.34 : 0.48) * fade; g.stroke();
+  }, layer);
 }
 
 // ───────── the lettering ─────────
@@ -298,14 +325,21 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 function squashy(el, { low = 0.82, k = 520, d = 15, wide = 0.55, onWake } = {}) {
   const s = new Spring(1, k, d), pop = new Spring(1, 300, 12), tilt = new Spring(0, 260, 10);
   let lastT = '';
-  el.addEventListener('pointerdown', () => { if (!el.disabled) { s.to = low; onWake?.(); } });
+  el.addEventListener('pointerdown', () => {
+    if (!el.disabled) {
+      const targetLow = isGlass() ? Math.max(low, 0.95) : low;
+      s.to = targetLow;
+      onWake?.();
+    }
+  });
   for (const e of ['pointerup', 'pointerleave', 'pointercancel', 'blur']) el.addEventListener(e, () => { if (s.to !== 1) { s.to = 1; onWake?.(); } });
   const isStill = () => Math.abs(s.x - 1) < 0.001 && Math.abs(s.v) < 0.01 && Math.abs(pop.x - 1) < 0.001 && Math.abs(pop.v) < 0.01 && Math.abs(tilt.x) < 0.02 && Math.abs(tilt.v) < 0.02;
   return {
     s, pop, tilt, isStill,
     step(dt) {
       const y = s.step(dt), p = pop.step(dt), r = tilt.step(dt);
-      const t = isStill() ? '' : `rotate(${r.toFixed(2)}deg) scale(${((1 + (1 - y) * wide) * p).toFixed(3)}, ${(y * p).toFixed(3)})`;
+      const w = isGlass() ? Math.min(wide, 0.03) : wide;
+      const t = isStill() ? '' : `rotate(${r.toFixed(2)}deg) scale(${((1 + (1 - y) * w) * p).toFixed(3)}, ${(y * p).toFixed(3)})`;
       if (t !== lastT) { lastT = t; el.style.transform = t; }
     },
   };
@@ -340,10 +374,10 @@ const define = (tag, cls) => { if (!customElements.get(tag)) customElements.defi
 
 const api = window.SakugaFX = {
   version: 1, paused: false,
-  get P() { return P; }, get calm() { return calm; }, get now() { return now; },
+  get P() { return P; }, get calm() { return calm; }, get glass() { return isGlass(); }, get now() { return now; },
   TAU, clamp, lerp, rnd, Spring,
-  advance, later, persist, blob, shape, get g() { return g; },
-  puff, burst, shards, ring, splash, slash, lines, ticks, donut, wob, kira, sfx, hollow, dotted,
+  advance, later, persist, fixed, blob, shape, get g() { return g; },
+  puff, burst, shards, ring, splash, slash, lines, ticks, donut, wob, kira, glint, sfx, hollow, dotted,
   at, esc, squashy, Base, define,
   isRunning: () => running,
   liveCount: () => layers.reduce((n, L) => n + L.live.length, 0),

@@ -9,20 +9,31 @@
   <meta property="og:description" content="Personal website of Dava Ulus, an Informatics student." />
   <meta property="og:image" content="https://davaulus.dev/images/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <script>try{const t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch{}</script>
-  <link rel="stylesheet" href="folio.css?v=manga-19" />
-  <script defer src="sakuga/core.js?v=manga-15"></script>
-  <script defer src="sakuga/anime-ui.js?v=manga-19"></script>
-  <script defer src="sakuga/button.js?v=manga-8"></script>
-  <script defer src="sakuga/toggle.js?v=manga-8"></script>
-  <script defer src="sakuga/toast.js?v=manga-8"></script>
-  <script defer src="portfolio-ui.js?v=manga-8"></script>
+  <script>try{const d=document.documentElement,t=localStorage.getItem('theme'),k=localStorage.getItem('ink'),s=localStorage.getItem('style');if(t==='dark'||t==='light')d.dataset.theme=t;if(k==='ruri'||k==='matcha'||k==='edo')d.dataset.ink=k;if(s==='glass')d.dataset.style='glass';}catch{}</script>
+  <link rel="stylesheet" href="folio.css?v=manga-32" />
+  <link rel="stylesheet" href="glass.css?v=glass-3" />
+  <script defer src="sakuga/core.js?v=manga-22"></script>
+  <script defer src="sakuga/anime-ui.js?v=manga-35"></script>
+  <script defer src="sakuga/button.js?v=manga-12"></script>
+  <script defer src="sakuga/toggle.js?v=manga-12"></script>
+  <script defer src="sakuga/toast.js?v=manga-13"></script>
+  <script defer src="portfolio-ui.js?v=manga-23"></script>
 </head>
 <body id="home">
+  <div class="lg-ambient" aria-hidden="true"></div>
+  <svg class="lg-svg-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><filter id="lg-refract" x="-4%" y="-8%" width="108%" height="116%" color-interpolation-filters="sRGB"><feImage x="0%" y="0%" width="100%" height="100%" preserveAspectRatio="none" result="bevel" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='100' viewBox='0 0 200 100'><defs><linearGradient id='rx' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stop-color='%23c88080'/><stop offset='0.04' stop-color='%239e8080'/><stop offset='0.11' stop-color='%23808080'/><stop offset='0.89' stop-color='%23808080'/><stop offset='0.96' stop-color='%23628080'/><stop offset='1' stop-color='%23388080'/></linearGradient><linearGradient id='gy' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%2380c880'/><stop offset='0.06' stop-color='%23809e80'/><stop offset='0.18' stop-color='%23808080'/><stop offset='0.82' stop-color='%23808080'/><stop offset='0.94' stop-color='%23806280'/><stop offset='1' stop-color='%23803880'/></linearGradient><filter id='s' x='-0.15' y='-0.25' width='1.3' height='1.5'><feGaussianBlur stdDeviation='4'/></filter></defs><rect width='200' height='100' fill='%23808080'/><rect width='200' height='100' fill='url(%23rx)'/><rect width='200' height='100' fill='url(%23gy)' style='mix-blend-mode:hard-light'/><rect x='16' y='14' width='168' height='72' rx='22' ry='22' fill='%23808080' opacity='0.92' filter='url(%23s)'/></svg>"/><feDisplacementMap in="SourceGraphic" in2="bevel" scale="14" xChannelSelector="R" yChannelSelector="G"/></filter></defs></svg>
   <a class="skip" href="#main">Skip to content</a>
   <header class="mast">
     <div class="mast-inner">
-      <a class="brand" href="#home">Dava Ulus<span>.</span></a>
+      <a class="brand" href="#home" aria-label="Dava Ulus — Home">
+        <svg class="brand-logo" viewBox="0 0 64 36" width="64" height="36" aria-hidden="true" focusable="false">
+          <path class="logo-edge" d="M62 8v26H8" fill="none" stroke="var(--accent)" stroke-width="2.5" />
+          <rect class="logo-frame" x="2" y="2" width="60" height="30" fill="none" stroke="currentColor" stroke-width="2.5" />
+          <path d="M10 8h8c5 0 8.2 3.6 8.2 9S23 26 18 26h-8V8zm4.2 3.8v10.4h3.6c2.6 0 4.2-2 4.2-5.2s-1.6-5.2-4.2-5.2h-3.6z" fill="currentColor" />
+          <path d="M29 8h4.2v10.2c0 2.5 1.2 4 3.1 4s3.1-1.5 3.1-4V8h4.2v10.4c0 4.8-2.9 7.8-7.3 7.8S29 23.2 29 18.4V8z" fill="currentColor" />
+          <rect class="logo-dot" x="47.5" y="20" width="6" height="6" fill="var(--accent)" />
+        </svg>
+      </a>
       <div class="mast-right">
         <nav class="mast-nav" aria-label="Portfolio">
           <a class="pill" href="#work">Work</a>
@@ -30,6 +41,27 @@
           <a class="pill" href="#skills">Stack</a>
           <a class="pill" href="#contact">Contact</a>
         </nav>
+        <div class="mast-tools">
+          <button class="mast-tool style-btn" id="style-btn" type="button" aria-label="Switch to Liquid Glass theme" aria-pressed="false" data-tip="Glass">
+            <svg class="style-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path class="glyph-glass" d="M12 2.8c3.6 4.4 6.2 7.6 6.2 11.4a6.2 6.2 0 0 1-12.4 0c0-3.8 2.6-7 6.2-11.4z" />
+              <path class="glyph-glass-hi" d="M9.4 13.8a3 3 0 0 0 2.8 2.8" />
+              <rect class="glyph-manga" x="4" y="4" width="16" height="16" rx="1" />
+              <path class="glyph-manga" d="M4 10h16M11 10v10" />
+            </svg>
+          </button>
+          <button class="mast-tool" id="ink-btn" type="button" aria-label="Switch ink accent" data-tip="Ink">
+            <span class="ink-dot" aria-hidden="true"></span>
+          </button>
+          <button class="mast-tool" id="sfx-btn" type="button" aria-label="Mute sound effects" aria-pressed="true" data-tip="Sound">
+            <svg class="sfx-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 5L6 9H3v6h3l5 4V5z" />
+              <path class="sfx-wave" d="M15.5 8.5a5 5 0 0 1 0 7" />
+              <path class="sfx-wave sfx-wave-outer" d="M18.8 5.8a9 9 0 0 1 0 12.4" />
+              <path class="sfx-slash" d="M4 4l16 16" />
+            </svg>
+          </button>
+        </div>
         <div class="header-theme">
           <sakuga-toggle id="dark" label="Toggle dark mode"></sakuga-toggle>
         </div>
@@ -61,30 +93,30 @@
       <section class="cover" id="about" aria-labelledby="hero-title">
         <div class="cover-copy">
           <h1 id="hero-title"><b>Dava</b> <em>Ulus<span>.</span></em></h1>
-          <p class="bio">Informatics student at Universitas Sam Ratulangi. Building web interfaces and offline mobile computer vision.</p>
+          <p class="bio">Informatics student crafting tactile web UI and on-device vision.</p>
           <div class="cover-actions">
             <a class="cta-primary" href="#work">View Work <span aria-hidden="true">↓</span></a>
             <div class="links">
-              <a class="pill" href="mailto:davaulus52@gmail.com">
+              <button class="pill" type="button" data-copy-email="davaulus52@gmail.com" aria-label="Copy email address davaulus52@gmail.com">
                 <svg aria-hidden="true" class="icon" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24" width="18"><rect height="14" rx="3" width="18" x="3" y="5" /><path d="m4 7 8 6 8-6" /></svg>
-                Email
-              </a>
-              <a class="pill" href="https://github.com/dapzx2" target="_blank" rel="noopener noreferrer">
+                <span class="pill-label">Email</span>
+              </button>
+              <a class="pill icon-pill" href="https://github.com/dapzx2" target="_blank" rel="noopener noreferrer" aria-label="GitHub" data-tip="GitHub">
                 <svg aria-hidden="true" class="icon" fill="currentColor" height="18" viewBox="0 0 24 24" width="18"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.335-1.755-1.335-1.755-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" /></svg>
-                GitHub
               </a>
-              <a class="pill" href="https://www.linkedin.com/in/davaulus" target="_blank" rel="noopener noreferrer">
+              <a class="pill icon-pill" href="https://www.linkedin.com/in/davaulus" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" data-tip="LinkedIn">
                 <svg aria-hidden="true" class="icon" fill="currentColor" height="18" viewBox="0 0 24 24" width="18"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" /></svg>
-                LinkedIn
               </a>
             </div>
           </div>
         </div>
         <figure class="cover-print" id="portrait-card" tabindex="0" role="button" aria-label="Interactive portrait — click to switch print mode" data-mode="ink">
+          <span class="print-halftone" aria-hidden="true"></span>
           <div class="print-frame">
             <div class="print-photo">
               <img alt="Portrait of Dava Ulus" height="400" src="images/profile.webp" width="400" fetchpriority="high" />
-              <figcaption class="print-badge" id="portrait-badge" aria-live="polite">01 / INK</figcaption>
+              <span class="print-glint" aria-hidden="true"></span>
+              <figcaption class="print-badge" id="portrait-badge" aria-live="polite"><span class="badge-label">01 / INK</span><span class="badge-hint" aria-hidden="true">↻</span></figcaption>
             </div>
           </div>
         </figure>
@@ -93,32 +125,45 @@
       <section class="case-study" id="work" aria-labelledby="nyiur-title">
         <div class="case-head">
           <h2 id="nyiur-title">NyiurCare</h2>
-          <p class="case-lead">Offline Android research app built with Flutter for coconut leaf disease diagnosis.</p>
+          <p class="case-lead">Flutter · On-device coconut leaf diagnosis.</p>
         </div>
 
-        <div class="case-stage">
-          <div class="case-emblem">
-            <img alt="NyiurCare palm leaf emblem" height="280" loading="lazy" src="images/nyiurcare.webp" width="280" />
+        <div class="case-stage" id="nyiur-stage" data-stage="0">
+          <div class="case-emblem" id="nyiur-emblem" title="Click to cycle pipeline stage">
+            <div class="emblem-scene">
+              <span class="emblem-pulse" aria-hidden="true"></span>
+              <span class="emblem-reticle" aria-hidden="true"><i></i><i></i><i></i><i></i><b class="reticle-scan"></b></span>
+              <span class="emblem-heatmap" aria-hidden="true"></span>
+              <img alt="NyiurCare palm leaf emblem" height="280" loading="lazy" src="images/nyiurcare.webp" width="280" />
+            </div>
+            <span class="emblem-loupe" aria-hidden="true"><span class="loupe-ring"><i></i></span></span>
+            <div class="emblem-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <span class="emblem-hud" id="nyiur-hud" aria-live="polite">01 · LOCAL TFLITE</span>
           </div>
           <div class="case-pipeline">
-            <ol class="pipeline-steps">
-              <li>
-                <span class="step-tag">01 / Problem</span>
-                <p>Rural farms often lack stable internet, so inference runs locally without a server.</p>
-              </li>
-              <li>
+            <div class="pipeline-steps" role="tablist" aria-label="NyiurCare inference pipeline">
+              <span class="pipe-cursor" aria-hidden="true"></span>
+              <button class="pipe-step is-active" type="button" role="tab" aria-selected="true" data-stage="0" data-hud="01 · LOCAL TFLITE">
+                <span class="step-tag">01 / Offline</span>
+                <strong>Local Runtime</strong>
+                <small>Zero network needed</small>
+              </button>
+              <button class="pipe-step" type="button" role="tab" aria-selected="false" tabindex="-1" data-stage="1" data-hud="02 · LEAF VERIFIED ✓">
                 <span class="step-tag">02 / Leaf Gate</span>
-                <p>Checks that the photo shows a coconut leaf before classifying to avoid false results.</p>
-              </li>
-              <li>
+                <strong>Input Check</strong>
+                <small>Filters non-leaf photos</small>
+              </button>
+              <button class="pipe-step" type="button" role="tab" aria-selected="false" tabindex="-1" data-stage="2" data-hud="03 · 6 LEAF CLASSES">
                 <span class="step-tag">03 / MobileNetV2</span>
-                <p>Lightweight TensorFlow Lite model classifies six leaf conditions directly on-device.</p>
-              </li>
-              <li>
+                <strong>Classifier</strong>
+                <small>Six leaf conditions</small>
+              </button>
+              <button class="pipe-step" type="button" role="tab" aria-selected="false" tabindex="-1" data-stage="3" data-hud="04 · GRAD-CAM MAP">
                 <span class="step-tag">04 / Grad-CAM</span>
-                <p>Overlays attention maps on the leaf so each prediction can be inspected visually.</p>
-              </li>
-            </ol>
+                <strong>Attention Map</strong>
+                <small>Highlights leaf regions</small>
+              </button>
+            </div>
           </div>
         </div>
       </section>
@@ -128,21 +173,21 @@
           <h2 id="writing-title">Writing</h2>
           <ul class="posts">
             <li>
-              <a class="post-link" href="blog/my-first-steps-with-react.html">
+              <a class="post-link" href="blog/my-first-steps-with-react">
                 <time>March 2026</time>
                 <span class="post-title">My First Steps with React</span>
                 <svg aria-hidden="true" class="ui-icon" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="18"><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
               </a>
             </li>
             <li>
-              <a class="post-link" href="blog/how-i-built-this-portfolio.html">
+              <a class="post-link" href="blog/how-i-built-this-portfolio">
                 <time>February 2026</time>
                 <span class="post-title">How I Built This Portfolio</span>
                 <svg aria-hidden="true" class="ui-icon" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="18"><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
               </a>
             </li>
             <li>
-              <a class="post-link" href="blog/exploring-ai-as-a-web-developer.html">
+              <a class="post-link" href="blog/exploring-ai-as-a-web-developer">
                 <time>January 2026</time>
                 <span class="post-title">Exploring AI as a Web Developer</span>
                 <svg aria-hidden="true" class="ui-icon" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="18"><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
@@ -153,89 +198,79 @@
 
         <section class="workshop" id="skills" aria-labelledby="stack-title">
           <h2 id="stack-title">Stack</h2>
-          <div class="stack-groups">
-            <div class="stack-group">
-              <h3 class="stack-cat">Front End</h3>
-              <ul class="stack-chips">
-                <li class="stack-chip">
-                  <svg aria-hidden="true" class="tech-icon" fill="currentColor" height="16" viewBox="0 0 24 24" width="16"><path d="M3 2l1.6 18L12 22l7.4-2L21 2H3zm14.3 5.8H8.9l.2 2.3h8l-.6 6.7-4.5 1.3-4.5-1.3-.3-3.5h2.2l.2 1.8 2.4.7 2.4-.7.3-2.9H7.1L6.5 5.5h11l-.2 2.3z" /></svg>
-                  HTML
-                </li>
-                <li class="stack-chip">
-                  <svg aria-hidden="true" class="tech-icon" fill="currentColor" height="16" viewBox="0 0 24 24" width="16"><path d="M3 2l1.6 18L12 22l7.4-2L21 2H3zm14 4.2l-.3 2.3H9.5l.2 2.2h6.8l-.6 6.2-3.9 1.1-3.9-1.1-.2-2.8h2.2l.1 1.4 1.8.5 1.8-.5.2-2.6H7.6L7 6.2h10z" /></svg>
-                  CSS
-                </li>
-                <li class="stack-chip">
-                  <svg aria-hidden="true" class="tech-icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewBox="0 0 24 24" width="16"><rect x="3" y="3" width="18" height="18" rx="2.5" /><path d="M10.5 10.5v5a1.8 1.8 0 0 1-3.2 1.1M17.5 11.4c-.4-.7-1-.9-1.8-.9-1.2 0-1.9.7-1.9 1.6 0 2.1 4 1.3 4 3.5 0 1-.9 1.7-2.2 1.7-1 0-1.8-.4-2.3-1.1" /></svg>
-                  JavaScript
-                </li>
-                <li class="stack-chip">
-                  <svg aria-hidden="true" class="tech-icon" fill="none" height="16" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="16"><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none" /><ellipse cx="12" cy="12" rx="10" ry="4" /><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)" /><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)" /></svg>
-                  React
-                </li>
-                <li class="stack-chip">
-                  <svg aria-hidden="true" class="tech-icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="16"><circle cx="12" cy="12" r="9.5" /><path d="M9 16V8l7.5 10.5M15 8v4.5" /></svg>
-                  Next.js
-                </li>
-                <li class="stack-chip">
-                  <svg aria-hidden="true" class="tech-icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="16"><rect x="3" y="4" width="18" height="16" rx="3.5" /><path d="M9.5 8v8h3.3a2 2 0 0 0 0-4H9.5m3.3 0a1.9 1.9 0 0 0 0-3.8H9.5" /></svg>
-                  Bootstrap
-                </li>
-              </ul>
+          <div class="stack-panel">
+            <div class="stack-filters" role="toolbar" aria-label="Filter technologies">
+              <button class="filter-btn is-active" type="button" data-filter="all" aria-pressed="true">All</button>
+              <button class="filter-btn" type="button" data-filter="web" aria-pressed="false">Web</button>
+              <button class="filter-btn" type="button" data-filter="backend" aria-pressed="false">Backend</button>
+              <button class="filter-btn" type="button" data-filter="ai" aria-pressed="false">Mobile &amp; AI</button>
+              <button class="filter-btn" type="button" data-filter="tools" aria-pressed="false">Tools</button>
             </div>
-            <div class="stack-group">
-              <h3 class="stack-cat">Back End &amp; Database</h3>
-              <ul class="stack-chips">
-                <li class="stack-chip">
-                  <svg aria-hidden="true" class="tech-icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewBox="0 0 24 24" width="16"><path d="M4 5l3.5-2L11 5v6.5L15.5 9l4 2.2v4.3L11 20.5 4 16.5V5z" /><path d="M4 5l3.5 2L11 5M7.5 7v7.5L11 16.5l4.5-2.6M15.5 9l4 2.2M15.5 13.9l4-2.4" /></svg>
-                  Laravel
-                </li>
-                <li class="stack-chip">
-                  <svg aria-hidden="true" class="tech-icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24" width="16"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8" /><path d="M4.5 5.5v13c0 1.6 3.4 2.8 7.5 2.8s7.5-1.2 7.5-2.8v-13M4.5 12c0 1.6 3.4 2.8 7.5 2.8s7.5-1.2 7.5-2.8" /></svg>
-                  MySQL
-                </li>
-                <li class="stack-chip">
-                  <svg aria-hidden="true" class="tech-icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24" width="16"><path d="M5 4h11l3 3v13a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 20V5.5A1.5 1.5 0 0 1 5 4z" /><path d="M8 10h8M8 14h8M8 18h5" /></svg>
-                  SQLite
-                </li>
-              </ul>
-            </div>
-            <div class="stack-group">
-              <h3 class="stack-cat">Mobile &amp; AI</h3>
-              <ul class="stack-chips">
-                <li class="stack-chip">
-                  <svg aria-hidden="true" class="tech-icon" fill="currentColor" height="16" viewBox="0 0 24 24" width="16"><path d="M14.3 2L4.3 12l3.1 3.1L20.5 2h-6.2zm0 9.4l-5.4 5.4 5.4 5.4h6.2l-5.4-5.4 5.4-5.4h-6.2z" /></svg>
-                  Flutter
-                </li>
-                <li class="stack-chip">
-                  <svg aria-hidden="true" class="tech-icon" fill="currentColor" height="16" viewBox="0 0 24 24" width="16"><path d="M11.6 2.5L4 6.9v4.3l4.6-2.7v11.1l3 1.7V2.5zm.8 0v18.8l3-1.7v-5l3 1.7v-3.5l-3-1.7V8.5l4.6 2.7V6.9l-7.6-4.4z" /></svg>
-                  TensorFlow Lite
-                </li>
-                <li class="stack-chip">
-                  <svg aria-hidden="true" class="tech-icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="16"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3" /><circle cx="12" cy="12" r="3" /></svg>
-                  Computer Vision
-                </li>
-              </ul>
-            </div>
-            <div class="stack-group">
-              <h3 class="stack-cat">Tools</h3>
-              <ul class="stack-chips">
-                <li class="stack-chip">
-                  <svg aria-hidden="true" class="tech-icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="16"><circle cx="7" cy="6" r="2.2" /><circle cx="7" cy="18" r="2.2" /><circle cx="17" cy="10" r="2.2" /><path d="M7 8.2v7.6M17 12.2c0 3.2-2.5 3.6-10 3.6" /></svg>
-                  Git
-                </li>
-                <li class="stack-chip">
-                  <svg aria-hidden="true" class="tech-icon" fill="currentColor" height="16" viewBox="0 0 24 24" width="16"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.335-1.755-1.335-1.755-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" /></svg>
-                  GitHub
-                </li>
-              </ul>
-            </div>
+            <ul class="stack-chips" id="stack-chips">
+              <li class="stack-chip" data-cat="web">
+                <svg aria-hidden="true" class="tech-icon" fill="currentColor" height="16" viewBox="0 0 24 24" width="16"><path d="M3 2l1.6 18L12 22l7.4-2L21 2H3zm14.3 5.8H8.9l.2 2.3h8l-.6 6.7-4.5 1.3-4.5-1.3-.3-3.5h2.2l.2 1.8 2.4.7 2.4-.7.3-2.9H7.1L6.5 5.5h11l-.2 2.3z" /></svg>
+                HTML
+              </li>
+              <li class="stack-chip" data-cat="web">
+                <svg aria-hidden="true" class="tech-icon" fill="currentColor" height="16" viewBox="0 0 24 24" width="16"><path d="M3 2l1.6 18L12 22l7.4-2L21 2H3zm14 4.2l-.3 2.3H9.5l.2 2.2h6.8l-.6 6.2-3.9 1.1-3.9-1.1-.2-2.8h2.2l.1 1.4 1.8.5 1.8-.5.2-2.6H7.6L7 6.2h10z" /></svg>
+                CSS
+              </li>
+              <li class="stack-chip" data-cat="web">
+                <svg aria-hidden="true" class="tech-icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewBox="0 0 24 24" width="16"><rect x="3" y="3" width="18" height="18" rx="2.5" /><path d="M10.5 10.5v5a1.8 1.8 0 0 1-3.2 1.1M17.5 11.4c-.4-.7-1-.9-1.8-.9-1.2 0-1.9.7-1.9 1.6 0 2.1 4 1.3 4 3.5 0 1-.9 1.7-2.2 1.7-1 0-1.8-.4-2.3-1.1" /></svg>
+                JavaScript
+              </li>
+              <li class="stack-chip" data-cat="web">
+                <svg aria-hidden="true" class="tech-icon" fill="none" height="16" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="16"><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none" /><ellipse cx="12" cy="12" rx="10" ry="4" /><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)" /><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)" /></svg>
+                React
+              </li>
+              <li class="stack-chip" data-cat="web">
+                <svg aria-hidden="true" class="tech-icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="16"><circle cx="12" cy="12" r="9.5" /><path d="M9 16V8l7.5 10.5M15 8v4.5" /></svg>
+                Next.js
+              </li>
+              <li class="stack-chip" data-cat="web">
+                <svg aria-hidden="true" class="tech-icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="16"><rect x="3" y="4" width="18" height="16" rx="3.5" /><path d="M9.5 8v8h3.3a2 2 0 0 0 0-4H9.5m3.3 0a1.9 1.9 0 0 0 0-3.8H9.5" /></svg>
+                Bootstrap
+              </li>
+              <li class="stack-chip" data-cat="backend">
+                <svg aria-hidden="true" class="tech-icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewBox="0 0 24 24" width="16"><path d="M4 5l3.5-2L11 5v6.5L15.5 9l4 2.2v4.3L11 20.5 4 16.5V5z" /><path d="M4 5l3.5 2L11 5M7.5 7v7.5L11 16.5l4.5-2.6M15.5 9l4 2.2M15.5 13.9l4-2.4" /></svg>
+                Laravel
+              </li>
+              <li class="stack-chip" data-cat="backend">
+                <svg aria-hidden="true" class="tech-icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24" width="16"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8" /><path d="M4.5 5.5v13c0 1.6 3.4 2.8 7.5 2.8s7.5-1.2 7.5-2.8v-13M4.5 12c0 1.6 3.4 2.8 7.5 2.8s7.5-1.2 7.5-2.8" /></svg>
+                MySQL
+              </li>
+              <li class="stack-chip" data-cat="backend">
+                <svg aria-hidden="true" class="tech-icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24" width="16"><path d="M5 4h11l3 3v13a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 20V5.5A1.5 1.5 0 0 1 5 4z" /><path d="M8 10h8M8 14h8M8 18h5" /></svg>
+                SQLite
+              </li>
+              <li class="stack-chip" data-cat="ai">
+                <svg aria-hidden="true" class="tech-icon" fill="currentColor" height="16" viewBox="0 0 24 24" width="16"><path d="M14.3 2L4.3 12l3.1 3.1L20.5 2h-6.2zm0 9.4l-5.4 5.4 5.4 5.4h6.2l-5.4-5.4 5.4-5.4h-6.2z" /></svg>
+                Flutter
+              </li>
+              <li class="stack-chip" data-cat="ai">
+                <svg aria-hidden="true" class="tech-icon" fill="currentColor" height="16" viewBox="0 0 24 24" width="16"><path d="M11.6 2.5L4 6.9v4.3l4.6-2.7v11.1l3 1.7V2.5zm.8 0v18.8l3-1.7v-5l3 1.7v-3.5l-3-1.7V8.5l4.6 2.7V6.9l-7.6-4.4z" /></svg>
+                TensorFlow Lite
+              </li>
+              <li class="stack-chip" data-cat="ai">
+                <svg aria-hidden="true" class="tech-icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="16"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3" /><circle cx="12" cy="12" r="3" /></svg>
+                Computer Vision
+              </li>
+              <li class="stack-chip" data-cat="tools">
+                <svg aria-hidden="true" class="tech-icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="16"><circle cx="7" cy="6" r="2.2" /><circle cx="7" cy="18" r="2.2" /><circle cx="17" cy="10" r="2.2" /><path d="M7 8.2v7.6M17 12.2c0 3.2-2.5 3.6-10 3.6" /></svg>
+                Git
+              </li>
+              <li class="stack-chip" data-cat="tools">
+                <svg aria-hidden="true" class="tech-icon" fill="currentColor" height="16" viewBox="0 0 24 24" width="16"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.335-1.755-1.335-1.755-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" /></svg>
+                GitHub
+              </li>
+            </ul>
           </div>
         </section>
 
         <details class="courses-drawer" id="certs-drawer">
           <summary><span class="courses-title">Certificates</span><span class="courses-count">8</span></summary>
           <div class="courses-body">
+            <div class="courses-clip">
             <ul class="courses">
               <li>
                 <div class="course-info">
@@ -314,6 +349,7 @@
                 </div>
               </li>
             </ul>
+            </div>
           </div>
         </details>
       </div>
@@ -322,45 +358,39 @@
         <div class="signoff-copy">
           <h2 id="contact-title">Get in touch<span>.</span></h2>
           <div class="links">
-            <a class="pill" href="https://github.com/dapzx2" target="_blank" rel="noopener noreferrer">
+            <a class="pill icon-pill" href="mailto:davaulus52@gmail.com" aria-label="Send email" data-tip="Email">
+              <svg aria-hidden="true" class="icon" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24" width="18"><rect height="14" rx="3" width="18" x="3" y="5" /><path d="m4 7 8 6 8-6" /></svg>
+            </a>
+            <a class="pill icon-pill" href="https://github.com/dapzx2" target="_blank" rel="noopener noreferrer" aria-label="GitHub" data-tip="GitHub">
               <svg aria-hidden="true" class="icon" fill="currentColor" height="18" viewBox="0 0 24 24" width="18"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.335-1.755-1.335-1.755-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" /></svg>
-              GitHub
             </a>
-            <a class="pill" href="https://www.linkedin.com/in/davaulus" target="_blank" rel="noopener noreferrer">
+            <a class="pill icon-pill" href="https://www.linkedin.com/in/davaulus" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" data-tip="LinkedIn">
               <svg aria-hidden="true" class="icon" fill="currentColor" height="18" viewBox="0 0 24 24" width="18"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" /></svg>
-              LinkedIn
             </a>
-            <a class="pill" href="https://www.instagram.com/dava.ulus/" target="_blank" rel="noopener noreferrer">
+            <a class="pill icon-pill" href="https://www.instagram.com/dava.ulus/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" data-tip="Instagram">
               <svg aria-hidden="true" class="icon" fill="currentColor" height="18" viewBox="0 0 24 24" width="18"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z" /></svg>
-              Instagram
             </a>
-            <a class="pill" href="https://www.tiktok.com/@dava.ulus" target="_blank" rel="noopener noreferrer">
+            <a class="pill icon-pill" href="https://www.tiktok.com/@dava.ulus" target="_blank" rel="noopener noreferrer" aria-label="TikTok" data-tip="TikTok">
               <svg aria-hidden="true" class="icon" fill="currentColor" height="18" viewBox="0 0 24 24" width="18"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.79 1.53V6.79a4.85 4.85 0 01-1.02-.1z" /></svg>
-              TikTok
             </a>
-            <a class="pill" href="https://web.facebook.com/davaulus404" target="_blank" rel="noopener noreferrer">
+            <a class="pill icon-pill" href="https://web.facebook.com/davaulus404" target="_blank" rel="noopener noreferrer" aria-label="Facebook" data-tip="Facebook">
               <svg aria-hidden="true" class="icon" fill="currentColor" height="18" viewBox="0 0 24 24" width="18"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" /></svg>
-              Facebook
             </a>
           </div>
         </div>
         <div class="signoff-actions">
-          <sakuga-button id="copy">Copy email</sakuga-button>
-          <a class="email" href="mailto:davaulus52@gmail.com">
-            <svg aria-hidden="true" class="ui-icon" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="18"><path d="M3 5h18v14H3z M3 6l9 7 9-7" /></svg>
-            davaulus52@gmail.com
-          </a>
+          <sakuga-button id="copy" aria-label="Copy email address davaulus52@gmail.com">Copy email</sakuga-button>
         </div>
-        <sakuga-toast id="notice"></sakuga-toast>
       </section>
     </main>
 
     <footer>
-      <span>© 2026 Dava Ulus</span>
+      <span class="foot-meta">© 2026 Dava Ulus</span>
       <a class="utility" href="#home">Back to top <span aria-hidden="true">↑</span></a>
     </footer>
   </div>
 
+  <sakuga-toast id="notice"></sakuga-toast>
   <div class="pdf-backdrop" id="pdf-backdrop" hidden></div>
   <div class="pdf-modal" id="pdf-modal" role="dialog" aria-modal="true" aria-labelledby="pdf-title" aria-hidden="true" hidden>
     <div class="pdf-bar">
@@ -381,7 +411,10 @@
       </div>
     </div>
     <div class="pdf-stage" id="pdf-stage">
-      <div class="pdf-loading" id="pdf-loading">Loading PDF…</div>
+      <div class="pdf-loading" id="pdf-loading" role="status" aria-live="polite">
+        <span class="pdf-load-bar" aria-hidden="true"><i></i></span>
+        <span class="pdf-load-text" id="pdf-load-text">Loading PDF…</span>
+      </div>
       <div class="pdf-pages" id="pdf-pages"></div>
     </div>
     <div class="pdf-foot">
