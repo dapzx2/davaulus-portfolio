@@ -16,7 +16,11 @@ class SakugaTabs extends fx.Base {
     .tabs { position: relative; display: flex; padding: 4px; gap: 4px; border: var(--sk-bw) solid var(--sk-ink); border-radius: 14px; background: var(--sk-card); box-shadow: var(--sk-sh); }
     .ind { position: absolute; top: 4px; bottom: 4px; left: 0; width: 10px; border: 0; border-radius: 9px; background: var(--sk-pri); margin: 0; }
     button { position: relative; z-index: 1; padding: 8px 16px; border: 0; border-radius: 9px; background: none; color: var(--sk-ink); font: 600 15px/1.2 -apple-system, "Segoe UI", system-ui, sans-serif; white-space: nowrap; cursor: pointer; transition: color .18s ease; }
-    button[aria-selected=true] { font-weight: 800; color: var(--sk-on-pri); }`;
+    button[aria-selected=true] { font-weight: 800; color: var(--sk-on-pri); }
+    :host(.sk-glass) .tabs { padding: 3px; border-width: 1px; border-color: var(--sk-alt-line, rgba(0, 0, 0, .08)); border-radius: 12px; background: var(--sk-track, rgba(120, 120, 128, .16)); box-shadow: none; }
+    :host(.sk-glass) .ind { top: 3px; bottom: 3px; border-radius: 9px; background: var(--sk-card); box-shadow: 0 2px 6px rgba(0, 0, 0, .12); transition: transform 220ms cubic-bezier(.22, 1, .36, 1), width 220ms cubic-bezier(.22, 1, .36, 1); }
+    :host(.sk-glass) button { font-weight: 500; }
+    :host(.sk-glass) button[aria-selected=true] { font-weight: 600; color: var(--sk-ink); }`;
   get selected() { return this.tabs ? this.tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true') : +(this.getAttribute('selected') || 0); }
   set selected(i) { if (this.tabs) this.go(+i, true); else this.setAttribute('selected', i); }
   get value() { const t = this.tabs?.[this.selected]; return t ? t.dataset.value : ''; }
@@ -29,7 +33,19 @@ class SakugaTabs extends fx.Base {
   go(i, quiet) {
     const tabs = this.tabs; i = Math.max(0, Math.min(tabs.length - 1, i)); if (i === this.selected && !quiet) return;
     tabs.forEach((t, n) => { t.setAttribute('aria-selected', String(n === i)); t.tabIndex = n === i ? 0 : -1; });
-    const t = tabs[i]; this.dir = Math.sign(t.offsetLeft - this.sx.to) || 1; this.sx.to = t.offsetLeft; this.sw.to = t.offsetWidth;
+    const t = tabs[i];
+    if (fx.glass) {
+      this.pending = false;
+      this.sx.x = this.sx.to = t.offsetLeft; this.sx.v = 0;
+      this.sw.x = this.sw.to = t.offsetWidth; this.sw.v = 0;
+      this.up.x = this.up.to = 0; this.up.v = 0;
+      this.ind.style.transform = `translate(${t.offsetLeft}px, 0px)`;
+      this.ind.style.width = t.offsetWidth + 'px';
+      this.lastKey = '';
+      if (!quiet) this.dispatchEvent(new CustomEvent('change', { bubbles: true, detail: { index: i, value: t.dataset.value, label: t.textContent } }));
+      return;
+    }
+    this.dir = Math.sign(t.offsetLeft - this.sx.to) || 1; this.sx.to = t.offsetLeft; this.sw.to = t.offsetWidth;
     if (quiet) { this.sx.x = this.sx.to; this.sw.x = this.sw.to; this.sx.v = 0; } else { this.pending = true; this.up.x = -5; this.dispatchEvent(new CustomEvent('change', { bubbles: true, detail: { index: i, value: t.dataset.value, label: t.textContent } })); }
     this.wake();
   }
@@ -43,7 +59,14 @@ class SakugaTabs extends fx.Base {
     this.go(+(this.getAttribute('selected') || 0), true);
     new ResizeObserver(() => this.go(this.selected, true)).observe(this.$('.tabs'));
   }
+  onStyleChange(glass) {
+    if (!this.tabs) return;
+    this.pending = false;
+    if (glass) this.sleep();
+    this.go(Math.max(0, this.selected), true);
+  }
   frame(dt) {
+    if (fx.glass) return false;
     const sx = this.sx, x = sx.step(dt), w = this.sw.step(dt) + Math.min(46, Math.abs(sx.v) * 0.06);
     const up = this.up.step(dt);
     const tx = (x - (sx.v < 0 ? 0 : w - this.sw.x)).toFixed(2), tw = w.toFixed(2);

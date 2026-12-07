@@ -93,8 +93,11 @@ let fixedMode = false;
 const fixed = (fn) => { const prev = fixedMode; fixedMode = true; try { return fn(); } finally { fixedMode = prev; } };
 const add = (life, draw, L) => {
   const p = { t: 0, life, draw, fixed: fixedMode && (!L || L === front) };
-  if (!calm) {
-    L = L || front;
+  if (calm || isGlass()) {
+    p.dead = true;
+    return p;
+  }
+  L = L || front;
     if (L === front) ensureFront();
     else L.rect = null;
     clearTimeout(L.hideTimer);
@@ -117,7 +120,6 @@ const add = (life, draw, L) => {
     }
     L.live.push(p);
     start();
-  }
   return p;
 };
 // an effect with no end: it draws every frame until its handle is marked dead. layer puts it on a component's back layer.
@@ -154,7 +156,7 @@ function tick(dt) {
 // One loop for every component. later() runs on this clock, not on setTimeout, so a film can step it a frame at a time.
 let now = 0, last = 0, running = false;
 const frames = new Set(), timers = [];
-const later = (ms, f) => { timers.push({ at: now + ms / 1000, f }); start(); };
+const later = (ms, f) => { if (isGlass()) return; timers.push({ at: now + ms / 1000, f }); start(); };
 function advance(dt) {
   now += dt;
   const due = timers.filter((q) => q.at <= now).sort((a, b) => a.at - b.at); if (due.length) for (const q of due) timers.splice(timers.indexOf(q), 1);
@@ -169,11 +171,12 @@ function loop(ms) {
   if (!frames.size && !timers.length && layers.every((L) => !L.live.length && !L.dirty)) { running = false; return; }
   requestAnimationFrame(loop);
 }
-function start() { if (running) return; running = true; last = 0; requestAnimationFrame(loop); }
+function start() { if (running || isGlass()) return; running = true; last = 0; requestAnimationFrame(loop); }
 
 // ───────── the effects ─────────
 // circles drawn as one shape: outline, shadow tone, then the light side slid up and to the left
 function blob(cs, lw = 1.5, _, { lx = -1, arcs = false, deep = 1 } = {}) {
+  if (isGlass()) return;
   const u = new Path2D(); for (const [x, y, r] of cs) if (r > 0.3) { u.moveTo(x + r, y); u.arc(x, y, r, 0, TAU); }
   g.save(); g.lineWidth = lw * 2; g.strokeStyle = P.line; g.stroke(u);
   g.fillStyle = P.shade; g.fill(u);
@@ -183,10 +186,12 @@ function blob(cs, lw = 1.5, _, { lx = -1, arcs = false, deep = 1 } = {}) {
   if (arcs) { g.strokeStyle = P.line; g.lineWidth = lw * 0.75; g.beginPath(); for (const [x, y, rr] of cs) if (rr > 3) { g.moveTo(x + Math.cos(-2.7) * rr, y + Math.sin(-2.7) * rr); g.arc(x, y, rr, -2.7, -0.5); } g.stroke(); }
 }
 function shape(path, lw = 1.5, off = 3, fill = P.fill) {
+  if (isGlass()) return;
   g.save(); g.lineWidth = lw * 2; g.strokeStyle = P.line; g.stroke(path); g.fillStyle = fill; g.fill(path); g.restore();
 }
 // a puff of smoke: lobes swell out with a little overshoot, roll, and shrink away
 function puff(x, y, { n = 5, size = 13, vx = 0, vy = -18, life = 0.8, spread = 1 } = {}) {
+  if (isGlass()) return;
   const lobes = Array.from({ length: n }, (_, i) => ({ a: (i / n) * TAU + rnd(0.6), d: rnd(0.25, 0.9) * size * spread, r: rnd(0.55, 1) * size, ph: rnd(TAU), sp: rnd(0.6, 1.3) }));
   lobes.unshift({ a: 0, d: 0, r: size, ph: 0, sp: 1 });
   add(life, (k, t) => {
@@ -196,6 +201,7 @@ function puff(x, y, { n = 5, size = 13, vx = 0, vy = -18, life = 0.8, spread = 1
 }
 // the impact: pink needles, a star in the shadow tone, and a white star on top; it leaves by its points thinning to nothing
 function burst(x, y, { r = 44, spikes = 13, life = 0.34, layer } = {}) {
+  if (isGlass()) return;
   const j = Array.from({ length: spikes * 2 }, (_, i) => (i % 2 ? rnd(0.34, 0.5) : rnd(0.75, 1.15))), rot = rnd(TAU), pins = Array.from({ length: 8 }, (_, i) => ({ a: i / 8 * TAU + rnd(0.5), l: rnd(1.25, 1.75), w: rnd(0.03, 0.055) }));
   const star = (R, turn, inner = 1) => { const p = new Path2D(); j.forEach((m, i) => { const a = rot + turn + (i / j.length) * TAU, rr = R * (i % 2 ? m * inner : m); p[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * rr, y + Math.sin(a) * rr); }); p.closePath(); return p; };
   add(life, (k) => {
@@ -207,6 +213,7 @@ function burst(x, y, { r = 44, spikes = 13, life = 0.34, layer } = {}) {
 }
 // chips of crystal: long facets with one edge line, tumbling and falling
 function shards(x, y, { n = 7, speed = 190, size = 5, life = 0.75, dir = -Math.PI / 2, arc = Math.PI, grav = 420 } = {}) {
+  if (isGlass()) return;
   for (let i = 0; i < n; i++) {
     const a = dir + rnd(-arc, arc) / 2, v = speed * rnd(0.5, 1.15), s = size * rnd(0.6, 1.4), spin = rnd(-7, 7), pts = [[-1.4, 0.1], [-0.6, -0.7], [1.2, -0.45], [1.5, 0.15], [0.4, 0.75]].map(([px, py]) => [px * rnd(0.8, 1.2), py * rnd(0.8, 1.2)]);
     add(life * rnd(0.7, 1), (k, t) => {
@@ -217,10 +224,12 @@ function shards(x, y, { n = 7, speed = 190, size = 5, life = 0.75, dir = -Math.P
   }
 }
 function ring(x, y, { r = 15, rx = r, ry = r, life = 0.36, w = 2.4 } = {}) {
+  if (isGlass()) return;
   add(life, (k) => { const s = out(k), lw = w * (1 - k); g.beginPath(); g.ellipse(x, y, rx * (0.3 + s), ry * (0.3 + s), 0, 0, TAU); g.strokeStyle = P.line; g.lineWidth = lw + 2.4; g.stroke(); g.strokeStyle = P.fill; g.lineWidth = lw; if (lw > 0.3) g.stroke(); });
 }
 // a splash crown: tongues of water rise out of a line and fall back with foam on their tips, drops fly
 function splash(x, y, { w = 34, h = 26, life = 0.7 } = {}) {
+  if (isGlass()) return;
   const n = 7, ts = Array.from({ length: n }, (_, i) => ({ u: i / (n - 1) - 0.5, h: h * rnd(0.55, 1.1) * (1 - Math.abs(i / (n - 1) - 0.5) * 0.7), lean: rnd(-0.4, 0.4), d: rnd(0, 0.14) }));
   add(life, (k) => {
     const p = new Path2D(), tips = []; p.moveTo(x - w * 0.62, y);
@@ -235,6 +244,7 @@ function splash(x, y, { w = 34, h = 26, life = 0.7 } = {}) {
 }
 // a slash: a crescent whose head races ahead and whose tail catches up
 function slash(x, y, { len = 110, ang = -0.5, life = 0.42, thick = 15, col } = {}) {
+  if (isGlass()) return;
   const R = len * 0.9, cx = x - Math.cos(ang - Math.PI / 2) * R * 0.86, cy = y - Math.sin(ang - Math.PI / 2) * R * 0.86, a0 = ang - Math.PI / 2 - 0.62, sweep = 1.24, c = col || P.accent;
   add(life, (k) => {
     const head = out(clamp(k / 0.42)), tail = inn(clamp((k - 0.22) / 0.78)); if (head - tail < 0.01) return;
@@ -245,16 +255,19 @@ function slash(x, y, { len = 110, ang = -0.5, life = 0.42, thick = 15, col } = {
 }
 // speed lines: strokes that shoot out one way and thin away
 function lines(x, y, { n = 7, dir = Math.PI, len = 46, spread = 26, life = 0.3 } = {}) {
+  if (isGlass()) return;
   for (let i = 0; i < n; i++) { const o = rnd(-spread, spread), l = len * rnd(0.5, 1.3), d = rnd(0, 0.25), w = rnd(1, 2.6); add(life, (k) => { const kk = clamp((k - d) / (1 - d)), a = out(kk), b = inn(kk), px = x - Math.sin(dir) * o, py = y + Math.cos(dir) * o; g.strokeStyle = P.line; g.lineWidth = w * (1 - b); g.beginPath(); g.moveTo(px + Math.cos(dir) * l * b * 1.4, py + Math.sin(dir) * l * b * 1.4); g.lineTo(px + Math.cos(dir) * l * (0.2 + a * 1.2), py + Math.sin(dir) * l * (0.2 + a * 1.2)); if (kk > 0) g.stroke(); }); }
 }
 // accent ticks: little wedges that point at something and fly off it
 function ticks(x, y, { n = 3, r = 16, len = 9, dir = -0.9, life = 0.4, fan = 0.42 } = {}) {
+  if (isGlass()) return;
   add(life, (k) => { const a = out(clamp(k / 0.5)), b = inn(clamp((k - 0.4) / 0.6)); g.save(); g.fillStyle = P.accent; g.beginPath();
     for (let i = 0; i < n; i++) { const an = dir + (i - (n - 1) / 2) * fan, r0 = r + len * b * 1.25, r1 = r + len * a * 1.25, hw = 0.07 + 2.2 / (r1 + 8); if (r1 - r0 < 0.6) continue; g.moveTo(x + Math.cos(an) * r0, y + Math.sin(an) * r0); g.lineTo(x + Math.cos(an - hw) * r1, y + Math.sin(an - hw) * r1); g.lineTo(x + Math.cos(an + hw) * r1, y + Math.sin(an + hw) * r1); g.closePath(); }
     g.fill(); g.restore(); });
 }
 // a smoke ring: a lumpy hoop that drifts off and shrinks
 function donut(x, y, { r = 20, vx = 30, vy = -50, life = 1, tilt = -0.25 } = {}) {
+  if (isGlass()) return;
   const ph = rnd(TAU);
   add(life, (k, t) => { const s = back(clamp(t / 0.22)) * (1 - inn(clamp((k - 0.6) / 0.4))), px = x + vx * out(k) * life, py = y + vy * out(k) * life, hole = 0.42 + 0.22 * k, p = new Path2D(); if (s < 0.03) return;
     for (const [m, bump] of [[1, 0.09], [hole, 0.05]]) for (let i = 0; i <= 24; i++) { const a = i / 24 * TAU, rr = r * s * m * (1 + bump * Math.sin(a * 9 + ph + t * 2)), ex = Math.cos(a) * rr, ey = Math.sin(a) * rr * 0.52; p[i ? 'lineTo' : 'moveTo'](px + ex * Math.cos(tilt) - ey * Math.sin(tilt), py + ex * Math.sin(tilt) + ey * Math.cos(tilt)); }
@@ -262,15 +275,18 @@ function donut(x, y, { r = 20, vx = 30, vy = -50, life = 1, tilt = -0.25 } = {})
 }
 // wobble marks: the two little arcs beside something that has just stopped
 function wob(x, y, { dir = 1, r = 16, life = 0.45 } = {}) {
+  if (isGlass()) return;
   add(life, (k) => { g.strokeStyle = P.line; g.lineWidth = 2.2 * (1 - k); if (g.lineWidth < 0.2) return; g.beginPath(); for (const d of [0, 7]) { const rr = r + d + out(k) * 8, c = dir > 0 ? 0 : Math.PI; g.moveTo(x - dir * r + Math.cos(c - 0.45) * rr, y + Math.sin(c - 0.45) * rr); g.arc(x - dir * r, y, rr, c - 0.45, c + 0.45); } g.stroke(); });
 }
 // a glint: a four-pointed sparkle that opens and closes
 function kira(x, y, { r = 9, life = 0.6, col } = {}) {
+  if (isGlass()) return;
   add(life, (k, t) => { const s = r * Math.sin(k * Math.PI) ** 0.6, q = s * 0.16, p = new Path2D(); g.translate(x, y); g.rotate(Math.sin(t * 3) * 0.2); p.moveTo(0, -s); p.quadraticCurveTo(q, -q, s * 0.7, 0); p.quadraticCurveTo(q, q, 0, s); p.quadraticCurveTo(-q, q, -s * 0.7, 0); p.quadraticCurveTo(-q, -q, 0, -s);
     g.save(); g.fillStyle = col || P.fill; g.fill(p); g.restore(); g.strokeStyle = P.accent; g.lineWidth = 2; g.stroke(p); });
 }
 // optical Liquid Glass caustic ripple: restrained concentric specular arc + subtle accent outer ring
 function glint(x, y, { r = 18, life = 0.26, layer } = {}) {
+  if (isGlass()) return;
   add(life, (k) => {
     const s = out(k), fade = Math.max(0, 1 - s);
     if (fade < 0.01) return;
@@ -307,7 +323,7 @@ function bake(name, fc, oc, dots) {
 }
 // A word lands a size too big and wobbles while it stays. col: fill colour. edge: outline colour. dots: screentone letters.
 function sfx(name, x, y, { size = 64, rot = -0.14, life = 0.95, col, edge, dots } = {}) {
-  if (!word(name)) return; const s = new Spring(0.2, 520, 17); s.to = 1; let lastT = 0;
+  if (isGlass() || !word(name)) return; const s = new Spring(0.2, 520, 17); s.to = 1; let lastT = 0;
   const c = bake(name, col || P.sfx[0], edge || P.sfx[1], !!dots), k0 = size / WORDS[name][0];
   add(life, (k, t) => {
     const sc = s.step(t - lastT) * (1 - inn(clamp((k - 0.86) / 0.14))) * k0; lastT = t;
@@ -322,48 +338,94 @@ const hollow = () => ({ col: P.fill, edge: P.ink }), dotted = () => ({ dots: tru
 const at = (el, fx = 0.5, fy = 0.5) => { const b = el.getBoundingClientRect(); return { x: b.left + scrollX + b.width * fx, y: b.top + scrollY + b.height * fy, w: b.width, h: b.height }; };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 // a press: squash flat while held, overshoot on release. Call step(dt) every frame.
+const squashyResets = new Set();
 function squashy(el, { low = 0.82, k = 520, d = 15, wide = 0.55, onWake } = {}) {
   const s = new Spring(1, k, d), pop = new Spring(1, 300, 12), tilt = new Spring(0, 260, 10);
   let lastT = '';
+  const reset = () => {
+    s.x = s.to = 1; s.v = 0;
+    pop.x = pop.to = 1; pop.v = 0;
+    tilt.x = tilt.to = 0; tilt.v = 0;
+    if (lastT) { lastT = ''; el.style.transform = ''; }
+  };
+  squashyResets.add(reset);
   el.addEventListener('pointerdown', () => {
-    if (!el.disabled) {
-      const targetLow = isGlass() ? Math.max(low, 0.95) : low;
-      s.to = targetLow;
-      onWake?.();
-    }
+    if (isGlass() || el.disabled) return;
+    s.to = low;
+    onWake?.();
   });
-  for (const e of ['pointerup', 'pointerleave', 'pointercancel', 'blur']) el.addEventListener(e, () => { if (s.to !== 1) { s.to = 1; onWake?.(); } });
+  for (const e of ['pointerup', 'pointerleave', 'pointercancel', 'blur']) el.addEventListener(e, () => {
+    if (isGlass()) { reset(); return; }
+    if (s.to !== 1) { s.to = 1; onWake?.(); }
+  });
   const isStill = () => Math.abs(s.x - 1) < 0.001 && Math.abs(s.v) < 0.01 && Math.abs(pop.x - 1) < 0.001 && Math.abs(pop.v) < 0.01 && Math.abs(tilt.x) < 0.02 && Math.abs(tilt.v) < 0.02;
   return {
-    s, pop, tilt, isStill,
+    s, pop, tilt, isStill, reset,
     step(dt) {
+      if (isGlass()) { reset(); return; }
       const y = s.step(dt), p = pop.step(dt), r = tilt.step(dt);
-      const w = isGlass() ? Math.min(wide, 0.03) : wide;
-      const t = isStill() ? '' : `rotate(${r.toFixed(2)}deg) scale(${((1 + (1 - y) * w) * p).toFixed(3)}, ${(y * p).toFixed(3)})`;
+      const t = isStill() ? '' : `rotate(${r.toFixed(2)}deg) scale(${((1 + (1 - y) * wide) * p).toFixed(3)}, ${(y * p).toFixed(3)})`;
       if (t !== lastT) { lastT = t; el.style.transform = t; }
     },
   };
 }
 const BASE_CSS = `:host{display:inline-block;position:relative;isolation:isolate;vertical-align:middle;color:var(--sk-ink);font:500 15px/1.4 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 :host([hidden]){display:none}*{box-sizing:border-box}button,input{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
-:focus-visible{outline:2.5px solid var(--sk-acc);outline-offset:3px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-canvas.back{position:absolute;left:-110px;top:-110px;width:calc(100% + 220px);height:calc(100% + 220px);pointer-events:none;z-index:-1}`;
+:focus-visible{outline:2.5px solid var(--sk-acc);outline-offset:3px}:host(.sk-glass) :focus-visible{outline:2px solid var(--sk-acc);outline-offset:2px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+canvas.back{position:absolute;left:-110px;top:-110px;width:calc(100% + 220px);height:calc(100% + 220px);pointer-events:none;z-index:-1}
+:host(.sk-glass) canvas.back{display:none!important}`;
+const instances = new Set();
+function clearFX() {
+  for (const L of layers) {
+    L.live = [];
+    L.dirty = false;
+    L.rect = null;
+    clearTimeout(L.hideTimer);
+    L.hideTimer = 0;
+    if (L.g && L.c) {
+      L.g.setTransform(1, 0, 0, 1, 0, 0);
+      L.g.clearRect(0, 0, L.c.width, L.c.height);
+    }
+    if (L.c) L.c.style.display = 'none';
+  }
+  timers.length = 0;
+  for (const host of instances) host.sleep();
+  frames.clear();
+  for (const reset of squashyResets) reset();
+  running = false;
+}
+let lastSyncedGlass = isGlass();
+function syncStyleState() {
+  const glass = isGlass();
+  if (glass) clearFX();
+  if (glass === lastSyncedGlass) return;
+  lastSyncedGlass = glass;
+  for (const host of instances) {
+    host.classList.toggle('sk-glass', glass);
+    host.onStyleChange?.(glass);
+  }
+}
+new MutationObserver(() => syncStyleState()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-style'] });
+document.addEventListener('stylechange', () => syncStyleState());
 // The base for every component: a shadow root built on first connect; wakes on interaction and sleeps when settled.
 class Base extends HTMLElement {
   constructor() { super(); this.root = this.attachShadow({ mode: 'open', delegatesFocus: !!this.constructor.delegates }); if (this.constructor.formAssociated) this.internals = this.attachInternals(); }
   connectedCallback() {
     // a component built from its <option>s waits until the parser has read them
     if (!this.ready && this.constructor.fromChildren && document.readyState === 'loading') { if (!this.waiting) { this.waiting = true; document.addEventListener('DOMContentLoaded', () => { this.waiting = false; if (this.isConnected) this.connectedCallback(); }, { once: true }); } return; }
+    instances.add(this);
+    this.classList.toggle('sk-glass', isGlass());
     if (!this.ready) { this.ready = true; this.root.innerHTML = `<style>${BASE_CSS}${this.constructor.css || ''}</style>${this.render()}`; this.setup(); }
-    this.wake();
+    if (!isGlass()) this.wake();
   }
   wake() {
-    if (!this.isConnected || !this.ready) return;
+    if (!this.isConnected || !this.ready || isGlass()) return;
     this.tickFn ||= (dt) => { if (this.frame(dt) === false) this.sleep(); };
     if (!frames.has(this.tickFn)) { frames.add(this.tickFn); start(); }
   }
   sleep() { if (this.tickFn) frames.delete(this.tickFn); }
-  disconnectedCallback() { this.sleep(); }
+  disconnectedCallback() { this.sleep(); instances.delete(this); }
+  onStyleChange() {}
   $(s) { return this.root.querySelector(s); }
   $$(s) { return [...this.root.querySelectorAll(s)]; }
   render() { return ''; } setup() {} frame() { return false; }
@@ -376,7 +438,7 @@ const api = window.SakugaFX = {
   version: 1, paused: false,
   get P() { return P; }, get calm() { return calm; }, get glass() { return isGlass(); }, get now() { return now; },
   TAU, clamp, lerp, rnd, Spring,
-  advance, later, persist, fixed, blob, shape, get g() { return g; },
+  advance, later, persist, fixed, clearFX, blob, shape, get g() { return g; },
   puff, burst, shards, ring, splash, slash, lines, ticks, donut, wob, kira, glint, sfx, hollow, dotted,
   at, esc, squashy, Base, define,
   isRunning: () => running,

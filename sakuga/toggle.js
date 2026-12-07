@@ -57,7 +57,13 @@ class SakugaToggle extends fx.Base {
     :host { display: inline-flex; align-items: center; }
     .tog { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 66px; min-height: 44px; padding: 0; border: 0; border-radius: 999px; background: none; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
     .tog:disabled { cursor: not-allowed; opacity: .45; }
-    canvas.face { position: absolute; left: 50%; top: 50%; width: ${CW}px; height: ${CH}px; margin: -${CH / 2}px 0 0 -${CW / 2}px; pointer-events: none; }`;
+    canvas.face { position: absolute; left: 50%; top: 50%; width: ${CW}px; height: ${CH}px; margin: -${CH / 2}px 0 0 -${CW / 2}px; pointer-events: none; }
+    .ios-track { display: none; align-items: center; width: 54px; height: 28px; padding: 2px; border-radius: 999px; background: var(--sk-track, rgba(120, 120, 128, .24)); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .05); transition: background-color 220ms cubic-bezier(.22, 1, .36, 1); pointer-events: none; }
+    .ios-thumb { width: 24px; height: 24px; border-radius: 50%; background: #ffffff; box-shadow: 0 2px 5px rgba(0, 0, 0, .22), 0 .5px 1px rgba(0, 0, 0, .12); transition: transform 220ms cubic-bezier(.22, 1, .36, 1); }
+    :host(.sk-glass) canvas.face { display: none !important; }
+    :host(.sk-glass) .ios-track { display: inline-flex; }
+    :host(.sk-glass) .tog[aria-checked="true"] .ios-track { background: var(--sk-pri, #34c759); }
+    :host(.sk-glass) .tog[aria-checked="true"] .ios-thumb { transform: translateX(26px); }`;
 
   get checked() { return this.hasAttribute('checked'); }
   set checked(v) { this.toggleAttribute('checked', !!v); }
@@ -79,14 +85,14 @@ class SakugaToggle extends fx.Base {
         this.slosh.v = 0;
         this.slamPending = false;
         this.dirty = true;
-        this.wake();
+        if (!fx.glass) this.wake();
       }
       this.form();
     }
     if (name === 'disabled') {
       this.b.disabled = this.disabled;
       this.dirty = true;
-      this.wake();
+      if (!fx.glass) this.wake();
     }
     if (name === 'label') this.b.setAttribute('aria-label', this.getAttribute('label') || 'Toggle');
   }
@@ -95,6 +101,7 @@ class SakugaToggle extends fx.Base {
 
   render() {
     return `<button class="tog" type="button" role="switch" part="switch" aria-checked="${this.checked}" aria-label="${esc(this.getAttribute('label') || 'Toggle')}"${this.disabled ? ' disabled' : ''}>`
+      + `<span class="ios-track" part="track" aria-hidden="true"><span class="ios-thumb" part="thumb"></span></span>`
       + `<canvas class="face" aria-hidden="true"></canvas></button>`;
   }
 
@@ -138,28 +145,28 @@ class SakugaToggle extends fx.Base {
     this.resizeTimer = 0;
     this.onResize = () => {
       clearTimeout(this.resizeTimer);
-      this.resizeTimer = setTimeout(() => { this.sizeCanvas(); this.wake(); }, 100);
+      this.resizeTimer = setTimeout(() => {
+        if (fx.glass) return;
+        this.sizeCanvas();
+        this.wake();
+      }, 100);
     };
     addEventListener('resize', this.onResize, { passive: true });
 
-    this.themeObs = new MutationObserver(() => { this.dirty = true; this.wake(); });
-    this.themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-ink', 'data-style'] });
-    this.onStyleChange = () => {
-      if (!this.cv || !this.ctx || !this.pos) return;
-      this.sizeCanvas();
+    this.themeObs = new MutationObserver(() => {
+      if (fx.glass) return;
       this.dirty = true;
-      this.frame(0);
       this.wake();
-    };
-    document.addEventListener('stylechange', this.onStyleChange);
+    });
+    this.themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-ink'] });
 
     this.b.addEventListener('pointerdown', () => {
-      if (this.disabled) return;
-      this.sq.to = fx.glass ? 0.86 : 0.84;
-      this.coil.to = fx.glass ? 0 : (this.checked ? 0.12 : -0.12);
+      if (this.disabled || fx.glass) return;
+      this.sq.to = 0.84;
+      this.coil.to = this.checked ? 0.12 : -0.12;
       this.dirty = true;
       this.wake();
-      if (!fx.glass && !fx.calm && fx.now - this.lastFx >= 0.22) {
+      if (!fx.calm && fx.now - this.lastFx >= 0.22) {
         const c = at(this.b, 0.5, 0.65);
         ticks(c.x + (this.checked ? 18 : -18), c.y + 12, { dir: this.checked ? 0.5 : 2.6, n: 2, r: 4, len: 10, fan: 0.4, life: 0.24 });
         wob(c.x + (this.checked ? 34 : -34), c.y + 4, { dir: this.checked ? 1 : -1, r: 7, life: 0.24 });
@@ -167,6 +174,7 @@ class SakugaToggle extends fx.Base {
     });
     for (const ev of ['pointerup', 'pointerleave', 'pointercancel', 'blur']) {
       this.b.addEventListener(ev, () => {
+        if (fx.glass) return;
         if (this.sq.to !== 1 || this.coil.to !== 0) {
           this.sq.to = 1;
           this.coil.to = 0;
@@ -177,6 +185,35 @@ class SakugaToggle extends fx.Base {
     }
     this.b.addEventListener('click', () => this.flip());
     this.form();
+    if (!fx.glass) this.draw();
+    this.dirty = false;
+  }
+
+  onStyleChange(glass) {
+    if (!this.pos) return;
+    const on = this.checked ? 1 : 0;
+    this.pos.x = this.pos.to = on;
+    this.pos.v = 0;
+    this.flood.x = this.flood.to = on;
+    this.flood.v = 0;
+    this.slosh.x = this.slosh.v = 0;
+    this.slam.x = this.slam.v = 0;
+    this.coil.x = this.coil.v = this.coil.to = 0;
+    this.shift.x = this.shift.v = 0;
+    this.sq.x = this.sq.to = 1;
+    this.sq.v = 0;
+    this.pop.x = this.pop.to = 1;
+    this.pop.v = 0;
+    this.tilt.x = this.tilt.v = 0;
+    this.invT = 0;
+    this.slamPending = false;
+    if (glass) {
+      this.sleep();
+      this.dirty = false;
+      return;
+    }
+    this.sizeCanvas();
+    this.dirty = true;
     this.draw();
     this.dirty = false;
   }
@@ -185,13 +222,11 @@ class SakugaToggle extends fx.Base {
     super.disconnectedCallback();
     clearTimeout(this.resizeTimer);
     removeEventListener('resize', this.onResize);
-    if (this.onStyleChange) document.removeEventListener('stylechange', this.onStyleChange);
     this.themeObs?.disconnect();
   }
 
   flip() {
     if (this.disabled) return;
-    this.wake();
     const on = !this.checked;
     const dir = on ? 1 : -1;
     const n = ++this.seq;
@@ -205,6 +240,22 @@ class SakugaToggle extends fx.Base {
     this.sq.to = 1;
     this.coil.to = 0;
 
+    if (fx.glass) {
+      this.pos.x = this.pos.to = on ? 1 : 0;
+      this.pos.v = 0;
+      this.flood.x = this.flood.to = on ? 1 : 0;
+      this.flood.v = 0;
+      this.slosh.x = this.slosh.v = 0;
+      this.slam.x = this.shift.x = this.tilt.x = 0;
+      this.pop.x = 1;
+      this.invT = 0;
+      this.slamPending = false;
+      this.dirty = false;
+      return;
+    }
+
+    this.wake();
+
     if (fx.calm) {
       this.pos.x = this.pos.to = on ? 1 : 0;
       this.pos.v = 0;
@@ -216,26 +267,6 @@ class SakugaToggle extends fx.Base {
       this.invT = 0;
       this.slamPending = false;
       this.dirty = true;
-      return;
-    }
-
-    if (fx.glass) {
-      this.pos.to = on ? 1 : 0;
-      this.pos.v = dir * Math.max(3.6, Math.abs(this.pos.v));
-      this.flood.to = on ? 1 : 0;
-      this.pop.x = 1;
-      this.slamPending = false;
-      this.dirty = true;
-
-      if (fx.now - this.lastFx >= 0.2) {
-        this.lastFx = fx.now;
-        const isPinned = Boolean(this.closest('.mast, .anime-drawer, .pdf-modal'));
-        const r = this.b.getBoundingClientRect();
-        const gx = (isPinned ? r.left : r.left + scrollX) + r.width * 0.5 + dir * 10;
-        const gy = (isPinned ? r.top : r.top + scrollY) + r.height * 0.5;
-        const run = (fn) => (isPinned && fx.fixed ? fx.fixed(fn) : fn());
-        run(() => glint(gx, gy, { r: 15, life: 0.26 }));
-      }
       return;
     }
 
@@ -287,6 +318,7 @@ class SakugaToggle extends fx.Base {
   }
 
   frame(dt) {
+    if (fx.glass) return false;
     this.t += dt;
     if (this.invT > 0) {
       this.invT = Math.max(0, this.invT - dt);

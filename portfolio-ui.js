@@ -49,6 +49,7 @@ function syncInk() {
 }
 
 function syncStyle() {
+  const prevGlass = document.documentElement.dataset.style === 'glass';
   const glass = readStyle() === 'glass';
   if (glass) document.documentElement.dataset.style = 'glass';
   else delete document.documentElement.dataset.style;
@@ -56,6 +57,9 @@ function syncStyle() {
     styleBtn.setAttribute('aria-pressed', String(glass));
     styleBtn.setAttribute('aria-label', glass ? 'Switch to Manga theme' : 'Switch to Liquid Glass theme');
     styleBtn.dataset.tip = glass ? 'Manga' : 'Glass';
+  }
+  if (prevGlass !== glass) {
+    document.dispatchEvent(new CustomEvent('stylechange'));
   }
 }
 

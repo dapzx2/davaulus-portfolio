@@ -16,7 +16,11 @@ class SakugaRating extends fx.Base {
     button { width: 44px; height: 44px; padding: 2px; border: 0; background: none; cursor: pointer; }
     button:disabled { cursor: not-allowed; opacity: .5; }
     svg { width: 100%; height: 100%; fill: var(--sk-card); stroke: var(--sk-ink); stroke-width: 2.3; stroke-linejoin: round; overflow: visible; }
-    .lit svg { fill: var(--sk-pri); }`;
+    .lit svg { fill: var(--sk-pri); }
+    :host(.sk-glass) button { width: 38px; height: 38px; padding: 4px; transition: transform 140ms ease, opacity 160ms ease; }
+    :host(.sk-glass) button:active:not(:disabled) { transform: scale(.92); }
+    :host(.sk-glass) svg { fill: var(--sk-track, rgba(120, 120, 128, .22)); stroke: none; transition: fill 180ms cubic-bezier(.22, 1, .36, 1); }
+    :host(.sk-glass) .lit svg { fill: var(--sk-pri); stroke: none; }`;
   get value() { return this.score ?? +(this.getAttribute('value') || 0); }
   set value(n) { if (this.btns) this.set(clamp(Math.round(+n || 0), 0, 5), true); else this.setAttribute('value', n); }
   get disabled() { return this.hasAttribute('disabled'); }
@@ -26,6 +30,15 @@ class SakugaRating extends fx.Base {
   set(n, quiet) {
     const was = this.score; this.score = n; this.internals.setFormValue(n ? String(n) : null);
     const seq = ++this.seq;
+    if (fx.glass || quiet) {
+      this.btns.forEach((b, i) => {
+        b.setAttribute('aria-checked', String(i + 1 === n));
+        b.tabIndex = (n ? i + 1 === n : i === 0) ? 0 : -1;
+        b.classList.toggle('lit', i < n);
+      });
+      if (!quiet) this.dispatchEvent(new Event('change', { bubbles: true }));
+      return;
+    }
     const playFx = !quiet && fx.now - this.lastFx >= 0.26;
     if (playFx) this.lastFx = fx.now;
     this.btns.forEach((b, i) => {
@@ -53,7 +66,19 @@ class SakugaRating extends fx.Base {
     });
     this.set(clamp(Math.round(+this.getAttribute('value') || 0), 0, 5), true);
   }
+  onStyleChange(glass) {
+    ++this.seq;
+    if (!glass) return;
+    this.sleep();
+    this.btns?.forEach((b, i) => {
+      if (this.sp?.[i]) { this.sp[i].x = this.sp[i].to = 1; this.sp[i].v = 0; }
+      if (this.lastT) this.lastT[i] = '';
+      b.style.transform = '';
+      b.classList.toggle('lit', i < this.score);
+    });
+  }
   frame(dt) {
+    if (fx.glass) return false;
     let anyMoving = false;
     this.btns.forEach((b, i) => {
       const y = this.sp[i].step(dt);

@@ -18,7 +18,11 @@ class SakugaCheckbox extends fx.Base {
     svg { width: 26px; height: 26px; fill: none; stroke: var(--sk-tick); stroke-width: 4.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 30; stroke-dashoffset: 30; transition: stroke-dashoffset .24s cubic-bezier(.2, .9, .3, 1) .08s; }
     input:checked + .box svg { stroke-dashoffset: 0; }
     input:focus-visible + .box { outline: 2.5px solid var(--sk-acc); outline-offset: 3px; }
-    :host([disabled]) label { opacity: .5; cursor: not-allowed; }`;
+    :host([disabled]) label { opacity: .5; cursor: not-allowed; }
+    :host(.sk-glass) .box { width: 28px; height: 28px; border: 1.5px solid var(--sk-alt-line, rgba(60, 60, 67, .24)); border-radius: 9px; box-shadow: none; transition: background-color 180ms cubic-bezier(.22, 1, .36, 1), border-color 180ms cubic-bezier(.22, 1, .36, 1), transform 140ms ease; }
+    :host(.sk-glass) svg { width: 17px; height: 17px; stroke-width: 3; transition: stroke-dashoffset .2s cubic-bezier(.22, 1, .36, 1); }
+    :host(.sk-glass) label:active input:not(:disabled) + .box { transform: scale(.94); }
+    :host(.sk-glass) input:focus-visible + .box { outline: 2px solid var(--sk-acc); outline-offset: 2px; }`;
   get checked() { return this.inp ? this.inp.checked : this.hasAttribute('checked'); }
   set checked(v) { if (this.inp) { this.inp.checked = !!v; this.form(); } else this.toggleAttribute('checked', !!v); }
   get disabled() { return this.hasAttribute('disabled'); }
@@ -30,7 +34,9 @@ class SakugaCheckbox extends fx.Base {
   setup() {
     const inp = this.inp = this.$('input'), box = this.box = this.$('.box'); this.s = new Spring(1, 600, 13); this.lastFx = -1; this.lastT = ''; this.form();
     inp.addEventListener('change', () => {
-      this.form(); this.s.x = 0.68; this.wake(); this.dispatchEvent(new Event('change', { bubbles: true }));
+      this.form(); this.dispatchEvent(new Event('change', { bubbles: true }));
+      if (fx.glass) return;
+      this.s.x = 0.68; this.wake();
       if (fx.now - this.lastFx < 0.28) return;
       this.lastFx = fx.now;
       const c = at(box);
@@ -42,7 +48,15 @@ class SakugaCheckbox extends fx.Base {
       }
     });
   }
+  onStyleChange(glass) {
+    if (!glass) return;
+    this.sleep();
+    if (this.s) { this.s.x = this.s.to = 1; this.s.v = 0; }
+    this.lastT = '';
+    if (this.box) this.box.style.transform = '';
+  }
   frame(dt) {
+    if (fx.glass) return false;
     const y = this.s.step(dt);
     const still = Math.abs(y - 1) < 0.001 && Math.abs(this.s.v) < 0.01;
     const t = still ? '' : `scale(${y.toFixed(4)}) rotate(${((1 - y) * 20).toFixed(2)}deg)`;

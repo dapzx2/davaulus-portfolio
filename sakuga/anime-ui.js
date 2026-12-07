@@ -6,7 +6,8 @@
 const byId = (id) => document.getElementById(id);
 const fx = window.SakugaFX;
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
-const isCalm = () => fx ? fx.calm : matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const isCalm = () => fx ? fx.calm : reducedMotion.matches;
 const isGlass = () => document.documentElement.dataset.style === 'glass';
 let remeasureNav = null;
 let remeasurePipe = null;
@@ -19,7 +20,7 @@ const clampViewY = (y, topM = 16, botM = 16) => Math.max(topM, Math.min(innerHei
 
 let lastBurstAt = -1000;
 function clickBurst(e, el, kind = 'tap') {
-  if (!fx || isCalm()) return null;
+  if (!fx || isCalm() || isGlass()) return null;
   const now = performance.now();
   if (now - lastBurstAt < 80) return null;
   lastBurstAt = now;
@@ -42,11 +43,6 @@ function clickBurst(e, el, kind = 'tap') {
 
   const run = (fn) => (isPinned && fx.fixed ? fx.fixed(fn) : fn());
   run(() => {
-    if (fx.glass) {
-      const r = kind === 'heavy' ? 22 : kind === 'accent' ? 18 : 14;
-      fx.glint?.(x, y, { r, life: 0.26 });
-      return;
-    }
     if (kind === 'heavy') {
       fx.ring(x, y, { r: 21, life: 0.38, w: 2.6 });
       fx.slash(x, y, { len: 64, ang: -0.34, thick: 6.5, life: 0.36 });
@@ -101,7 +97,7 @@ function getNoiseBuffer(ctx) {
 }
 
 function playSfx(kind = 'tap') {
-  if (!sfxEnabled) return;
+  if (!sfxEnabled || isGlass()) return;
   const nowMs = performance.now();
   if (nowMs - lastSfxTime < 40) return;
   lastSfxTime = nowMs;
@@ -192,15 +188,21 @@ const syncStyleBtn = () => {
 };
 syncStyleBtn();
 
+let applyThemeSeparation = () => {};
+let desiredStyle = null;
+let styleSeq = 0;
+
 addEventListener('pageshow', (e) => {
   if (e.persisted) {
+    ++styleSeq;
+    desiredStyle = null;
     try {
       const s = localStorage.getItem('style') === 'glass' ? 'glass' : 'manga';
       if (s === 'glass') document.documentElement.dataset.style = 'glass';
       else delete document.documentElement.dataset.style;
     } catch {}
   }
-  syncStyleBtn();
+  applyThemeSeparation();
   document.dispatchEvent(new CustomEvent('stylechange'));
   requestAnimationFrame(() => {
     syncStyleBtn();
@@ -212,12 +214,14 @@ addEventListener('pageshow', (e) => {
 
 addEventListener('storage', (e) => {
   if (!e.key || e.key === 'style') {
+    ++styleSeq;
+    desiredStyle = null;
     try {
       const s = localStorage.getItem('style') === 'glass' ? 'glass' : 'manga';
       if (s === 'glass') document.documentElement.dataset.style = 'glass';
       else delete document.documentElement.dataset.style;
     } catch {}
-    syncStyleBtn();
+    applyThemeSeparation();
     document.dispatchEvent(new CustomEvent('stylechange'));
     requestAnimationFrame(() => {
       refreshCursors();
@@ -228,77 +232,71 @@ addEventListener('storage', (e) => {
 });
 
 if (styleBtn) {
-  let styleSeq = 0;
-  styleBtn.addEventListener('click', (e) => {
-    const seq = ++styleSeq;
-    const next = isGlass() ? 'manga' : 'glass';
-    try { localStorage.setItem('style', next); } catch {}
+  let lastStyleEvent = null;
 
-    const applyFlip = () => {
+  const syncAfterTransition = () => {
+    const seq = styleSeq;
+    requestAnimationFrame(() => {
       if (seq !== styleSeq) return;
-      if (next === 'glass') document.documentElement.dataset.style = 'glass';
-      else delete document.documentElement.dataset.style;
-      syncStyleBtn();
-      document.dispatchEvent(new CustomEvent('stylechange'));
       refreshCursors();
       measureLayout();
       syncScrollUI();
-    };
-    const syncAfterTransition = () => {
-      requestAnimationFrame(() => {
-        if (seq !== styleSeq) return;
-        refreshCursors();
-        measureLayout();
-        syncScrollUI();
-      });
-    };
-    const afterFlip = (waitFor) => {
-      if (seq !== styleSeq) return;
-      playSfx('glass');
-      triggerPop(styleBtn);
-      clickBurst(e, styleBtn, 'accent');
-      byId('notice')?.show?.(next === 'glass' ? 'Theme · Liquid Glass' : 'Theme · Manga Sakuga');
-      if (waitFor && typeof waitFor.finally === 'function') {
-        waitFor.finally(syncAfterTransition);
-      } else {
-        syncAfterTransition();
-      }
-    };
+    });
+  };
 
-    if (typeof document.startViewTransition === 'function' && !isCalm()) {
-      try {
-        const vt = document.startViewTransition(applyFlip);
-        const done = vt?.finished?.catch(() => {});
-        vt?.ready?.catch(() => {});
-        if (vt && vt.updateCallbackDone) {
-          vt.updateCallbackDone.then(() => afterFlip(done), () => {
-            if (seq !== styleSeq) return;
-            applyFlip();
-            afterFlip(null);
-          });
-        } else {
-          afterFlip(done);
-        }
-      } catch {
-        applyFlip();
-        afterFlip(null);
-      }
-    } else {
-      applyFlip();
-      afterFlip(null);
-    }
+  const applyFlip = (target) => {
+    if (target === 'glass') document.documentElement.dataset.style = 'glass';
+    else delete document.documentElement.dataset.style;
+    applyThemeSeparation();
+    document.dispatchEvent(new CustomEvent('stylechange'));
+    refreshCursors();
+    measureLayout();
+    syncScrollUI();
+    playSfx('glass');
+    clickBurst(lastStyleEvent, styleBtn, 'accent');
+    byId('notice')?.show?.(target === 'glass' ? 'Theme · Liquid Glass' : 'Theme · Manga Sakuga');
+    syncAfterTransition();
+  };
+
+  const commitStyle = () => {
+    if (!desiredStyle) return;
+    const target = desiredStyle;
+    desiredStyle = null;
+    if ((isGlass() ? 'glass' : 'manga') !== target) applyFlip(target);
+  };
+
+  styleBtn.addEventListener('click', (e) => {
+    ++styleSeq;
+    lastStyleEvent = e;
+    const current = desiredStyle || (isGlass() ? 'glass' : 'manga');
+    const next = current === 'glass' ? 'manga' : 'glass';
+    desiredStyle = next;
+    try { localStorage.setItem('style', next); } catch {}
+    commitStyle();
   });
 }
 
 const sfxBtn = byId('sfx-btn');
 const syncSfxBtn = () => {
   if (!sfxBtn) return;
+  if (isGlass()) {
+    sfxBtn.disabled = true;
+    sfxBtn.setAttribute('aria-disabled', 'true');
+    sfxBtn.dataset.tip = 'Manga only';
+    sfxBtn.setAttribute('aria-pressed', 'false');
+    sfxBtn.setAttribute('aria-label', 'Sound effects available in Manga theme only');
+    return;
+  }
+  sfxBtn.disabled = false;
+  sfxBtn.setAttribute('aria-disabled', 'false');
+  sfxBtn.dataset.tip = 'Sound';
   sfxBtn.setAttribute('aria-pressed', sfxEnabled ? 'true' : 'false');
   sfxBtn.setAttribute('aria-label', sfxEnabled ? 'Mute sound effects' : 'Enable sound effects');
 };
 syncSfxBtn();
 
 sfxBtn?.addEventListener('click', (e) => {
+  if (isGlass() || sfxBtn.disabled) return;
   sfxEnabled = !sfxEnabled;
   syncSfxBtn();
   try { localStorage.setItem('sfx', sfxEnabled ? 'on' : 'off'); } catch {}
@@ -352,7 +350,7 @@ if (menuBtn && drawer && backdrop) {
   let lastDrawerFx = -1000;
 
   const drawerVfx = (opening) => {
-    if (!fx || isCalm()) return;
+    if (!fx || isCalm() || isGlass()) return;
     const now = performance.now();
     if (now - lastDrawerFx < 240) return;
     lastDrawerFx = now;
@@ -360,10 +358,6 @@ if (menuBtn && drawer && backdrop) {
     const seamX = innerWidth - w;
     const midY = Math.min(innerHeight * 0.42, 260);
     (fx.fixed || ((fn) => fn()))(() => {
-      if (fx.glass) {
-        fx.glint?.(opening ? seamX + 12 : innerWidth - 32, midY, { r: 20, life: 0.26 });
-        return;
-      }
       if (opening) {
         fx.lines(seamX + 18, midY, { n: 5, dir: Math.PI, len: 52, spread: 84, life: 0.38 });
         fx.puff(seamX + 6, innerHeight * 0.72, { size: 8.5, n: 4, vx: -26, vy: -8, life: 0.58 });
@@ -541,9 +535,10 @@ if (menuBtn && drawer && backdrop) {
 
 // ───────── Anime Tactile Pop Helper (Reflow-Free) ─────────
 function triggerPop(el) {
-  if (!el || isCalm()) return;
+  if (!el || isCalm() || isGlass() || el === styleBtn) return;
   el.classList.remove('sk-pop');
   requestAnimationFrame(() => {
+    if (isGlass()) return;
     el.classList.add('sk-pop');
     el.addEventListener('animationend', () => el.classList.remove('sk-pop'), { once: true });
   });
@@ -581,7 +576,7 @@ if (fx) {
       : (actionLink?.matches('[data-copy-email], .code-copy') ? 'accent' : 'tap');
     const pt = clickBurst(e, el, kind);
 
-    if (brandAtTop && pt && !isCalm() && !fx.glass) {
+    if (brandAtTop && pt && !isCalm() && !isGlass() && !fx.glass) {
       (fx.fixed || ((fn) => fn()))(() => {
         fx.sfx('pon', clampViewX(pt.x + 28, 48), clampViewY(pt.y + 28, 44, 30), { size: 54, rot: -0.1, life: 0.54, ...fx.hollow() });
       });
@@ -669,8 +664,9 @@ const drawerLinks = [...document.querySelectorAll('.drawer-nav a[href^="#"]')];
 
 const revealEls = [...document.querySelectorAll('.case-emblem, .case-pipeline, .posts li, .stack-panel, .courses-drawer, .signoff, .workbench, .reader-actions')];
 const pendingReveal = [];
+let revealIO = null;
 
-if (!isCalm()) {
+if (!isCalm() && !isGlass()) {
   for (const el of revealEls) {
     if (el.getBoundingClientRect().top > innerHeight * 0.92) {
       el.classList.add('sk-reveal');
@@ -688,16 +684,26 @@ const revealAll = () => {
   for (const el of pendingReveal) revealEl(el);
 };
 
+const clearReveals = () => {
+  revealAll();
+  if (revealIO) {
+    revealIO.disconnect();
+    revealIO = null;
+  }
+  for (const el of revealEls) el.classList.remove('sk-reveal', 'sk-in');
+  pendingReveal.length = 0;
+};
+
 if (pendingReveal.length && 'IntersectionObserver' in window) {
-  const io = new IntersectionObserver((entries) => {
+  revealIO = new IntersectionObserver((entries) => {
     for (const entry of entries) {
       if (entry.isIntersecting) {
         revealEl(entry.target);
-        io.unobserve(entry.target);
+        revealIO?.unobserve(entry.target);
       }
     }
   }, { threshold: 0.05, rootMargin: '0px 0px -20px 0px' });
-  for (const el of pendingReveal) io.observe(el);
+  for (const el of pendingReveal) revealIO.observe(el);
 } else {
   revealAll();
 }
@@ -826,11 +832,17 @@ syncScrollUI();
 // ───────── Lightweight Anime Certificates Accordion ─────────
 const certsDrawer = byId('certs-drawer');
 const certsSummary = certsDrawer?.querySelector(':scope > summary');
+const certsClip = certsDrawer?.querySelector('.courses-clip');
 
 if (certsDrawer && certsSummary) {
   let certsClosingTimer = 0;
   let certsOpen = certsDrawer.open;
+  const syncCertsInert = () => {
+    if (certsClip) certsClip.inert = !certsDrawer.open;
+  };
   if (certsOpen) certsDrawer.classList.add('is-open');
+  syncCertsInert();
+  certsDrawer.addEventListener('toggle', syncCertsInert);
 
   certsSummary.addEventListener('click', (e) => {
     e.preventDefault();
@@ -839,6 +851,7 @@ if (certsDrawer && certsSummary) {
       certsOpen = !certsDrawer.open;
       certsDrawer.open = certsOpen;
       certsDrawer.classList.toggle('is-open', certsOpen);
+      syncCertsInert();
       measureLayout();
       syncScrollUI();
       return;
@@ -848,6 +861,7 @@ if (certsDrawer && certsSummary) {
     if (!certsOpen) {
       certsOpen = true;
       certsDrawer.open = true;
+      syncCertsInert();
       requestAnimationFrame(() => {
         if (certsOpen) certsDrawer.classList.add('is-open');
       });
@@ -860,10 +874,12 @@ if (certsDrawer && certsSummary) {
     } else {
       certsOpen = false;
       certsDrawer.classList.remove('is-open');
+      if (certsClip) certsClip.inert = true;
       clickBurst(e, certsSummary, 'tap');
       certsClosingTimer = setTimeout(() => {
         if (!certsOpen) {
           certsDrawer.open = false;
+          syncCertsInert();
           measureLayout();
           syncScrollUI();
         }
@@ -1109,15 +1125,11 @@ if (pdfModal && pdfBackdrop && pdfStage && pdfPages && certsDrawer) {
       pdfModal.setAttribute('aria-hidden', 'false');
       pdfClose?.focus({ preventScroll: true });
       renderCert(idx);
-      if (fx && !isCalm()) {
+      if (fx && !isCalm() && !isGlass()) {
         const r = pdfModal.getBoundingClientRect();
         (fx.fixed || ((fn) => fn()))(() => {
-          if (fx.glass) {
-            fx.glint?.(clampViewX(r.right - 28, 28), clampViewY(r.top + 28, 30), { r: 18, life: 0.26 });
-          } else {
-            fx.ticks(clampViewX(r.right - 22, 30), clampViewY(r.top + 22, 34), { dir: -0.7, n: 3, r: 6, len: 12, fan: 0.45, life: 0.44 });
-            fx.kira(clampViewX(r.right - 36, 26), clampViewY(r.top + 32, 30), { r: 9, life: 0.62 });
-          }
+          fx.ticks(clampViewX(r.right - 22, 30), clampViewY(r.top + 22, 34), { dir: -0.7, n: 3, r: 6, len: 12, fan: 0.45, life: 0.44 });
+          fx.kira(clampViewX(r.right - 36, 26), clampViewY(r.top + 32, 30), { r: 9, life: 0.62 });
         });
       }
     });
@@ -1150,14 +1162,10 @@ if (pdfModal && pdfBackdrop && pdfStage && pdfPages && certsDrawer) {
     if (!modalOpen) return;
     renderCert(activeIdx + delta);
     const btn = delta > 0 ? pdfNext : pdfPrev;
-    if (fx && !isCalm() && btn) {
+    if (fx && !isCalm() && !isGlass() && btn) {
       const r = btn.getBoundingClientRect();
       (fx.fixed || ((fn) => fn()))(() => {
-        if (fx.glass) {
-          fx.glint?.(clampViewX(r.left + r.width * 0.5, 24), clampViewY(r.top + r.height * 0.5, 24), { r: 15, life: 0.26 });
-        } else {
-          fx.lines(clampViewX(r.left + r.width * 0.5, 30), clampViewY(r.top + r.height * 0.5 + 18, 40), { n: 3, dir: delta > 0 ? 0 : Math.PI, len: 24, spread: 6, life: 0.34 });
-        }
+        fx.lines(clampViewX(r.left + r.width * 0.5, 30), clampViewY(r.top + r.height * 0.5 + 18, 40), { n: 3, dir: delta > 0 ? 0 : Math.PI, len: 24, spread: 6, life: 0.34 });
       });
     }
   };
@@ -1213,6 +1221,7 @@ const portraitHalftone = portrait?.querySelector('.print-halftone');
 const portraitGlint = portrait?.querySelector('.print-glint');
 const portraitBadge = byId('portrait-badge');
 const portraitBadgeLabel = portraitBadge?.querySelector('.badge-label') || portraitBadge;
+let syncPortraitStyle = () => {};
 
 if (portrait && portraitFrame) {
   const MODES = [
@@ -1222,96 +1231,113 @@ if (portrait && portraitFrame) {
   ];
   let modeIdx = 0;
   let lastSwitch = -1000;
-  let pulsePortrait = null;
+  let rect = null;
+  let tx = 0, ty = 0, cx = 0, cy = 0, clickBoost = 0;
+  let tiltRaf = 0;
+  let lastTiltTime = 0;
 
-  if (finePointer.matches && !isCalm()) {
-    let rect = null;
-    let tx = 0, ty = 0, cx = 0, cy = 0, clickBoost = 0;
-    let tiltRaf = 0;
-    let lastTiltTime = 0;
+  const clampUnit = (v) => Math.max(-1, Math.min(1, v));
 
-    const clampUnit = (v) => Math.max(-1, Math.min(1, v));
+  const clearPortraitTransforms = () => {
+    portraitFrame.style.transform = '';
+    if (portraitHalftone) portraitHalftone.style.transform = '';
+    if (portraitGlint) portraitGlint.style.transform = '';
+  };
 
-    const writeTilt = (settled = false) => {
-      if (settled) {
-        portraitFrame.style.transform = '';
-        if (portraitHalftone) portraitHalftone.style.transform = 'translate3d(0, 0, 0)';
-        if (portraitGlint) portraitGlint.style.transform = 'translate3d(0, 0, 0)';
-        return;
-      }
-      const sc = (1 + clickBoost).toFixed(4);
-      portraitFrame.style.transform = `perspective(900px) rotateX(${(-cy * 6.5).toFixed(3)}deg) rotateY(${(cx * 7.5).toFixed(3)}deg) scale(${sc})`;
-      if (portraitHalftone) {
-        portraitHalftone.style.transform = `translate3d(${(cx * -14).toFixed(2)}px, ${(cy * -14).toFixed(2)}px, 0)`;
-      }
-      if (portraitGlint) {
-        portraitGlint.style.transform = `translate3d(${(cx * 90).toFixed(1)}px, ${(cy * 90).toFixed(1)}px, 0)`;
-      }
-    };
+  const writeTilt = (settled = false) => {
+    if (isGlass()) {
+      clearPortraitTransforms();
+      return;
+    }
+    if (settled) {
+      portraitFrame.style.transform = '';
+      if (portraitHalftone) portraitHalftone.style.transform = 'translate3d(0, 0, 0)';
+      if (portraitGlint) portraitGlint.style.transform = 'translate3d(0, 0, 0)';
+      return;
+    }
+    const sc = (1 + clickBoost).toFixed(4);
+    portraitFrame.style.transform = `perspective(900px) rotateX(${(-cy * 6.5).toFixed(3)}deg) rotateY(${(cx * 7.5).toFixed(3)}deg) scale(${sc})`;
+    if (portraitHalftone) {
+      portraitHalftone.style.transform = `translate3d(${(cx * -14).toFixed(2)}px, ${(cy * -14).toFixed(2)}px, 0)`;
+    }
+    if (portraitGlint) {
+      portraitGlint.style.transform = `translate3d(${(cx * 90).toFixed(1)}px, ${(cy * 90).toFixed(1)}px, 0)`;
+    }
+  };
 
-    const stepTilt = (now) => {
-      const dt = lastTiltTime ? Math.min(0.034, (now - lastTiltTime) / 1000) : 1 / 60;
-      lastTiltTime = now;
-      const alpha = 1 - Math.exp(-12 * dt);
-      cx += (tx - cx) * alpha;
-      cy += (ty - cy) * alpha;
-      clickBoost *= Math.exp(-14 * dt);
-      if (Math.abs(clickBoost) < 0.0005) clickBoost = 0;
-      if (Math.abs(tx - cx) < 0.0015 && Math.abs(ty - cy) < 0.0015 && clickBoost === 0) {
-        cx = tx;
-        cy = ty;
-        lastTiltTime = 0;
-        writeTilt(tx === 0 && ty === 0);
-        tiltRaf = 0;
-        return;
-      }
-      writeTilt(false);
+  const stepTilt = (now) => {
+    if (isGlass() || isCalm() || !finePointer.matches) {
+      tiltRaf = 0;
+      clearPortraitTransforms();
+      return;
+    }
+    const dt = lastTiltTime ? Math.min(0.034, (now - lastTiltTime) / 1000) : 1 / 60;
+    lastTiltTime = now;
+    const alpha = 1 - Math.exp(-12 * dt);
+    cx += (tx - cx) * alpha;
+    cy += (ty - cy) * alpha;
+    clickBoost *= Math.exp(-14 * dt);
+    if (Math.abs(clickBoost) < 0.0005) clickBoost = 0;
+    if (Math.abs(tx - cx) < 0.0015 && Math.abs(ty - cy) < 0.0015 && clickBoost === 0) {
+      cx = tx;
+      cy = ty;
+      lastTiltTime = 0;
+      writeTilt(tx === 0 && ty === 0);
+      tiltRaf = 0;
+      return;
+    }
+    writeTilt(false);
+    tiltRaf = requestAnimationFrame(stepTilt);
+  };
+
+  const kickTilt = () => {
+    if (isGlass() || isCalm() || !finePointer.matches) return;
+    if (!tiltRaf) {
+      lastTiltTime = 0;
       tiltRaf = requestAnimationFrame(stepTilt);
-    };
+    }
+  };
 
-    const kickTilt = () => {
-      if (!tiltRaf) {
-        lastTiltTime = 0;
-        tiltRaf = requestAnimationFrame(stepTilt);
-      }
-    };
+  const pulsePortrait = () => {
+    if (isGlass() || isCalm() || !finePointer.matches) return;
+    clickBoost = -0.028;
+    kickTilt();
+  };
 
-    pulsePortrait = () => {
-      clickBoost = -0.028;
-      kickTilt();
-    };
+  const cacheRect = () => {
+    const b = portrait.getBoundingClientRect();
+    rect = { left: b.left + scrollX, top: b.top + scrollY, width: b.width, height: b.height };
+  };
+  const clearCachedRect = () => { rect = null; };
+  addEventListener('resize', clearCachedRect, { passive: true });
+  document.addEventListener('stylechange', clearCachedRect);
 
-    const cacheRect = () => {
-      const b = portrait.getBoundingClientRect();
-      rect = { left: b.left + scrollX, top: b.top + scrollY, width: b.width, height: b.height };
-    };
-    const clearCachedRect = () => { rect = null; };
-    addEventListener('resize', clearCachedRect, { passive: true });
-    document.addEventListener('stylechange', clearCachedRect);
+  portrait.addEventListener('pointerenter', () => {
+    if (isGlass() || isCalm() || !finePointer.matches) return;
+    cacheRect();
+    portrait.classList.add('is-tilting');
+    kickTilt();
+  });
 
-    portrait.addEventListener('pointerenter', () => {
-      cacheRect();
-      portrait.classList.add('is-tilting');
-      kickTilt();
-    });
+  portrait.addEventListener('pointermove', (e) => {
+    if (isGlass() || isCalm() || !finePointer.matches) return;
+    if (!rect || !rect.width) cacheRect();
+    tx = clampUnit(((e.clientX + scrollX - rect.left) / rect.width) * 2 - 1);
+    ty = clampUnit(((e.clientY + scrollY - rect.top) / rect.height) * 2 - 1);
+    kickTilt();
+  });
 
-    portrait.addEventListener('pointermove', (e) => {
-      if (!rect || !rect.width) cacheRect();
-      tx = clampUnit(((e.clientX + scrollX - rect.left) / rect.width) * 2 - 1);
-      ty = clampUnit(((e.clientY + scrollY - rect.top) / rect.height) * 2 - 1);
-      kickTilt();
-    });
-
-    portrait.addEventListener('pointerleave', () => {
-      tx = 0;
-      ty = 0;
-      rect = null;
-      portrait.classList.remove('is-tilting');
-      kickTilt();
-    });
-  }
+  portrait.addEventListener('pointerleave', () => {
+    if (isGlass() || isCalm() || !finePointer.matches) return;
+    tx = 0;
+    ty = 0;
+    rect = null;
+    portrait.classList.remove('is-tilting');
+    kickTilt();
+  });
 
   const cycleMode = (e) => {
+    if (isGlass()) return;
     const now = performance.now();
     if (now - lastSwitch < 220) return;
     lastSwitch = now;
@@ -1320,27 +1346,57 @@ if (portrait && portraitFrame) {
     const mode = MODES[modeIdx];
     portrait.dataset.mode = mode.id;
     if (portraitBadgeLabel) portraitBadgeLabel.textContent = mode.label;
-    if (pulsePortrait) pulsePortrait();
+    if (finePointer.matches && !isCalm()) pulsePortrait();
     else triggerPop(portraitBadge);
     playSfx('shutter');
 
     const pt = clickBurst(e, portraitFrame, 'heavy');
-    if (pt && fx && !isCalm() && !fx.glass) {
+    if (pt && fx && !isCalm() && !isGlass() && !fx.glass) {
       fx.sfx(mode.sfx, clampPageX(pt.x, 54), clampPageY(pt.y - 34, 44, 24), { size: 56, rot: -0.12, life: 0.55, ...fx.hollow() });
     }
   };
 
   portrait.addEventListener('click', cycleMode);
   portrait.addEventListener('keydown', (e) => {
+    if (isGlass()) return;
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       cycleMode();
     }
   });
+
+  syncPortraitStyle = () => {
+    if (isGlass()) {
+      if (tiltRaf) {
+        cancelAnimationFrame(tiltRaf);
+        tiltRaf = 0;
+      }
+      tx = 0;
+      ty = 0;
+      cx = 0;
+      cy = 0;
+      clickBoost = 0;
+      lastTiltTime = 0;
+      rect = null;
+      portrait.classList.remove('is-tilting');
+      clearPortraitTransforms();
+      modeIdx = 0;
+      portrait.dataset.mode = 'ink';
+      if (portraitBadgeLabel) portraitBadgeLabel.textContent = MODES[0].label;
+      portrait.removeAttribute('tabindex');
+      portrait.removeAttribute('role');
+      portrait.removeAttribute('aria-label');
+    } else {
+      portrait.setAttribute('tabindex', '0');
+      portrait.setAttribute('role', 'button');
+      portrait.setAttribute('aria-label', 'Interactive portrait — click to switch print mode');
+    }
+  };
 }
 
 // ───────── Interactive NyiurCare Pipeline Stage (Gliding Cursor & Decoupled Spring Loupe) ─────────
 const nyiurStage = byId('nyiur-stage');
+let syncNyiurStyle = () => {};
 if (nyiurStage) {
   const nyiurEmblem = byId('nyiur-emblem');
   const nyiurHud = byId('nyiur-hud');
@@ -1402,8 +1458,9 @@ if (nyiurStage) {
     const activeStep = pipeSteps[idx];
     if (nyiurHud && activeStep?.dataset.hud) {
       clearTimeout(hudSwapTimer);
-      if (isCalm()) {
+      if (isCalm() || isGlass()) {
         nyiurHud.textContent = activeStep.dataset.hud;
+        nyiurHud.classList.remove('is-swapping');
       } else {
         nyiurHud.classList.add('is-swapping');
         hudSwapTimer = setTimeout(() => {
@@ -1419,7 +1476,7 @@ if (nyiurStage) {
     }
   };
 
-  if (nyiurEmblem && emblemScene && nyiurLoupe && finePointer.matches && !isCalm()) {
+  if (nyiurEmblem && emblemScene && nyiurLoupe) {
     let eRect = null;
     let scanning = false;
     let tx = 0, ty = 0, cx = 0, cy = 0;
@@ -1429,7 +1486,16 @@ if (nyiurStage) {
 
     const clampUnit = (v) => Math.max(-1, Math.min(1, v));
 
+    const clearEmblemTransforms = () => {
+      emblemScene.style.transform = '';
+      nyiurLoupe.style.transform = '';
+    };
+
     const writeEmblem = (settled = false) => {
+      if (isGlass()) {
+        clearEmblemTransforms();
+        return;
+      }
       if (settled) {
         emblemScene.style.transform = '';
         nyiurEmblem.classList.remove('is-parallax');
@@ -1442,6 +1508,11 @@ if (nyiurStage) {
     };
 
     const stepEmblem = (now) => {
+      if (isGlass() || isCalm() || !finePointer.matches) {
+        emblemRaf = 0;
+        clearEmblemTransforms();
+        return;
+      }
       const dt = lastEmblemT ? Math.min(0.034, (now - lastEmblemT) / 1000) : 1 / 60;
       lastEmblemT = now;
       const aScene = 1 - Math.exp(-12 * dt);
@@ -1468,6 +1539,7 @@ if (nyiurStage) {
     };
 
     const kickEmblem = () => {
+      if (isGlass() || isCalm() || !finePointer.matches) return;
       if (!emblemRaf) {
         lastEmblemT = 0;
         emblemRaf = requestAnimationFrame(stepEmblem);
@@ -1493,6 +1565,7 @@ if (nyiurStage) {
     };
 
     nyiurEmblem.addEventListener('pointerenter', (e) => {
+      if (isGlass() || isCalm() || !finePointer.matches) return;
       cacheEmblemRect();
       readPointer(e);
       lx = targetLx;
@@ -1504,11 +1577,13 @@ if (nyiurStage) {
     });
 
     nyiurEmblem.addEventListener('pointermove', (e) => {
+      if (isGlass() || isCalm() || !finePointer.matches) return;
       readPointer(e);
       kickEmblem();
     });
 
     nyiurEmblem.addEventListener('pointerleave', () => {
+      if (isGlass() || isCalm() || !finePointer.matches) return;
       scanning = false;
       nyiurEmblem.classList.remove('is-scanning');
       tx = 0;
@@ -1516,6 +1591,33 @@ if (nyiurStage) {
       eRect = null;
       kickEmblem();
     });
+
+    syncNyiurStyle = () => {
+      if (isGlass()) {
+        if (emblemRaf) {
+          cancelAnimationFrame(emblemRaf);
+          emblemRaf = 0;
+        }
+        scanning = false;
+        tx = 0;
+        ty = 0;
+        cx = 0;
+        cy = 0;
+        targetLx = 0;
+        targetLy = 0;
+        lx = 0;
+        ly = 0;
+        lastEmblemT = 0;
+        eRect = null;
+        nyiurEmblem.classList.remove('is-parallax', 'is-scanning');
+        clearEmblemTransforms();
+        clearTimeout(hudSwapTimer);
+        if (nyiurHud && pipeSteps[stageIdx]?.dataset.hud) {
+          nyiurHud.textContent = pipeSteps[stageIdx].dataset.hud;
+          nyiurHud.classList.remove('is-swapping');
+        }
+      }
+    };
   }
 
   pipeSteps.forEach((step, idx) => {
@@ -1622,5 +1724,25 @@ if (article) {
     });
     wrap.append(btn, pre);
   }
+}
+
+applyThemeSeparation = () => {
+  if (isGlass()) {
+    window.SakugaFX?.clearFX?.();
+    clearReveals();
+    for (const el of document.querySelectorAll('.sk-pop')) el.classList.remove('sk-pop');
+  }
+  syncStyleBtn();
+  syncSfxBtn();
+  syncPortraitStyle();
+  syncNyiurStyle();
+};
+
+applyThemeSeparation();
+document.addEventListener('stylechange', applyThemeSeparation);
+if ('MutationObserver' in window) {
+  new MutationObserver(() => {
+    applyThemeSeparation();
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-style'] });
 }
 })();

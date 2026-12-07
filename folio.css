@@ -25,6 +25,14 @@
   }
 }
 
+::view-transition,
+::view-transition-group(*),
+::view-transition-image-pair(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  pointer-events: none;
+}
+
 :root {
   color-scheme: light;
   --display: "Barlow Condensed", "Arial Narrow", sans-serif;
@@ -145,6 +153,7 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 80px;
   overflow-x: clip;
+  scrollbar-gutter: stable;
   scrollbar-width: thin;
   scrollbar-color: var(--accent) var(--surface);
 }
@@ -266,7 +275,7 @@ summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 10px 20px;
 }
 
@@ -322,7 +331,7 @@ summary {
 .mast-right {
   display: inline-flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: clamp(12px, 2vw, 24px);
 }
 
@@ -330,7 +339,7 @@ summary {
   position: relative;
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: clamp(4px, 1vw, 10px);
   padding: 0;
   background: transparent;
@@ -433,7 +442,7 @@ summary {
 .mast-tool[data-tip]::after {
   content: attr(data-tip);
   position: absolute;
-  top: calc(100% + 22px);
+  top: calc(100% + 10px);
   left: 50%;
   padding: 4px 8px;
   border: 1.5px solid var(--ink);
@@ -455,9 +464,17 @@ summary {
   transform: translate3d(-50%, 0, 0) scale(1);
 }
 
-.mast-tool:active {
+.mast-tool:not(#style-btn):active {
   transform: translate3d(1px, 1px, 0) scale(.96);
   box-shadow: 1px 1px 0 var(--ink);
+}
+
+#style-btn:active {
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+#style-btn:active .style-icon {
+  transform: scale(.9);
 }
 
 .ink-dot {
@@ -500,8 +517,15 @@ summary {
   .mast-tool:hover {
     background: var(--accent);
     color: var(--on-accent);
-    transform: translate3d(-1px, -1px, 0);
     box-shadow: 3.5px 3.5px 0 var(--ink);
+  }
+
+  .mast-tool:not(#style-btn):hover {
+    transform: translate3d(-1px, -1px, 0);
+  }
+
+  #style-btn:hover .style-icon {
+    transform: scale(1.08);
   }
 
   .mast-tool[data-tip]:hover::after {
@@ -1679,6 +1703,11 @@ summary {
   min-height: 0;
 }
 
+.courses-drawer:not([open]) .courses-clip,
+.courses-drawer:not(.is-open):not([open]) .courses-body {
+  visibility: hidden;
+}
+
 .courses {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2070,6 +2099,8 @@ footer {
 
 .code-wrap {
   position: relative;
+  max-width: 100%;
+  min-width: 0;
   margin: 18px 0;
 }
 
@@ -2558,7 +2589,7 @@ body.modal-open {
   letter-spacing: .06em;
   text-transform: uppercase;
   color: var(--mute);
-  background: color-mix(in srgb, var(--paper-deep) 86%, transparent);
+  background: color-mix(in srgb, var(--paper) 86%, transparent);
   pointer-events: none;
   z-index: 2;
 }
@@ -2680,18 +2711,6 @@ body.modal-open {
 }
 
 @media (max-width: 760px) {
-  .courses-drawer summary {
-    padding: 16px 20px;
-  }
-
-  .courses {
-    grid-template-columns: 1fr;
-    gap: 12px;
-    padding: 16px 18px;
-  }
-}
-
-@media (max-width: 640px) {
   html {
     scroll-padding-top: 76px;
   }
@@ -2931,6 +2950,18 @@ body.modal-open {
     text-transform: uppercase;
   }
 
+  .courses-drawer summary {
+    padding: 16px 20px;
+  }
+
+  .courses {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 16px 18px;
+  }
+}
+
+@media (max-width: 640px) {
   .cover {
     grid-template-columns: 1fr;
     gap: 24px;
@@ -3034,6 +3065,28 @@ body.modal-open {
   .pipeline-steps {
     grid-template-columns: 1fr;
     gap: 10px;
+  }
+}
+
+@media (max-width: 420px) {
+  .pdf-tools {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 6px;
+  }
+}
+
+@media (max-width: 360px) {
+  .emblem-bars {
+    width: 82px;
+    left: 10px;
+    bottom: 10px;
+  }
+
+  .emblem-hud {
+    right: 10px;
+    bottom: 10px;
+    max-width: calc(100% - 110px);
   }
 }
 

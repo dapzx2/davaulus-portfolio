@@ -19,7 +19,10 @@ class SakugaRadio extends fx.Base {
     .dot { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border: var(--sk-bw) solid var(--sk-ink); border-radius: 50%; background: var(--sk-card); will-change: transform; }
     .dot::after { content: ""; width: 19px; height: 19px; border-radius: 50%; background: var(--sk-pri); scale: var(--d, 0); }
     input:focus-visible + .dot { outline: 2.5px solid var(--sk-acc); outline-offset: 3px; }
-    :host([disabled]) label { opacity: .5; cursor: not-allowed; }`;
+    :host([disabled]) label { opacity: .5; cursor: not-allowed; }
+    :host(.sk-glass) .dot { width: 24px; height: 24px; border-width: 1.5px; border-color: var(--sk-alt-line, rgba(60, 60, 67, .24)); }
+    :host(.sk-glass) .dot::after { width: 14px; height: 14px; transition: scale 180ms cubic-bezier(.22, 1, .36, 1); }
+    :host(.sk-glass) input:focus-visible + .dot { outline: 2px solid var(--sk-acc); outline-offset: 2px; }`;
   get value() { return this.rows ? (this.rows.find((r) => r.inp.checked)?.inp.value ?? '') : this.getAttribute('value') || ''; }
   set value(v) { if (!this.rows) { this.setAttribute('value', v); return; } for (const r of this.rows) r.inp.checked = r.inp.value === String(v); this.settle(true); }
   get disabled() { return this.hasAttribute('disabled'); }
@@ -31,19 +34,23 @@ class SakugaRadio extends fx.Base {
     if (!opts.length) opts.push({ v: 'a', t: 'Option A', on: true }, { v: 'b', t: 'Option B', on: false });
     return `<div class="rad" role="radiogroup" part="group" aria-label="${esc(this.getAttribute('label') || 'Options')}">${opts.map((o) => `<label part="option"><input type="radio" name="${name}" value="${esc(o.v)}"${o.on ? ' checked' : ''}${this.disabled ? ' disabled' : ''}><span class="dot" part="dot"></span>${esc(o.t)}</label>`).join('')}</div>`;
   }
-  settle(quiet) { for (const r of this.rows) { r.s.to = r.inp.checked ? 1 : 0; if (quiet) r.s.x = r.s.to; } this.internals.setFormValue(this.value || null); }
+  settle(quiet) { for (const r of this.rows) { r.s.to = r.inp.checked ? 1 : 0; if (quiet || fx.glass) { r.s.x = r.s.to; r.s.v = 0; r.dot.style.setProperty('--d', r.s.to); } } this.internals.setFormValue(this.value || null); }
   setup() {
     this.rows = this.$$('label').map((l) => ({ inp: l.querySelector('input'), dot: l.querySelector('.dot'), s: new Spring(0, 520, 14) }));
     this.settle(true);
     for (const r of this.rows) r.inp.addEventListener('change', () => {
-      this.settle(); const c = at(r.dot);
+      this.settle(fx.glass);
+      this.dispatchEvent(new Event('change', { bubbles: true }));
+      if (fx.glass) return;
+      this.wake();
+      const c = at(r.dot);
       ticks(c.x, c.y, { dir: -2.3, n: 4, r: 20, len: 15, fan: 0.36, life: 0.5 }); lines(c.x - 26, c.y + 18, { n: 3, dir: 2.6, len: 26, spread: 6 });
       puff(c.x + 26, c.y - 22, { size: 8, n: 3, vx: 16, vy: -14, life: 0.7 }); later(120, () => puff(c.x + 78, c.y + 2, { size: 7, n: 3, vx: 10, vy: -10, life: 0.6 }));
       sfx('pon', c.x + 70, c.y - 76, { size: 86, rot: 0.06, life: 0.8, ...hollow() });
-      this.dispatchEvent(new Event('change', { bubbles: true }));
     });
   }
-  frame(dt) { for (const r of this.rows) r.dot.style.setProperty('--d', Math.max(0, r.s.step(dt)).toFixed(3)); }
+  onStyleChange(glass) { if (glass) { this.sleep(); this.settle(true); } }
+  frame(dt) { if (fx.glass) return false; for (const r of this.rows) r.dot.style.setProperty('--d', Math.max(0, r.s.step(dt)).toFixed(3)); }
 }
 fx.define('sakuga-radio', SakugaRadio);
 }

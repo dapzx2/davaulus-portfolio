@@ -16,7 +16,12 @@ class SakugaTooltip extends fx.Base {
     .tip { position: absolute; left: 50%; bottom: calc(100% + 16px); width: max-content; max-width: 220px; min-width: 120px; padding: 11px 14px; border: var(--sk-bw) solid var(--sk-ink); border-radius: 13px; background: var(--sk-card); box-shadow: var(--sk-sh); font-size: 16px; font-weight: 800; text-align: center; translate: -50% 0; transform-origin: 50% 120%; transform: scale(0); will-change: transform; pointer-events: none; }
     .tip::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -9px; border: 9px solid transparent; border-top: 12px solid var(--sk-ink); }
     .tip::before { content: ""; position: absolute; left: 50%; top: calc(100% - 4.5px); margin-left: -6px; border: 6px solid transparent; border-top: 8.5px solid var(--sk-card); z-index: 1; }
-    .help { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: var(--sk-bw) solid var(--sk-ink); border-radius: 50%; background: var(--sk-card); box-shadow: 4px 5px 0 var(--sk-soft); font-weight: 900; cursor: pointer; }`;
+    .help { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: var(--sk-bw) solid var(--sk-ink); border-radius: 50%; background: var(--sk-card); box-shadow: 4px 5px 0 var(--sk-soft); font-weight: 900; cursor: pointer; }
+    :host(.sk-glass) { margin-top: 0; }
+    :host(.sk-glass) .tip { border-width: 1px; border-color: var(--sk-alt-line, rgba(0, 0, 0, .1)); box-shadow: var(--sk-sh); font-size: 13px; font-weight: 600; opacity: 0; transform: translateY(4px) scale(.96); transition: opacity 180ms ease, transform 180ms ease; }
+    :host(.sk-glass) .tip.on { opacity: 1; transform: translateY(0) scale(1); }
+    :host(.sk-glass) .tip::before, :host(.sk-glass) .tip::after { display: none; }
+    :host(.sk-glass) .help { width: 32px; height: 32px; border-width: 1px; border-color: var(--sk-alt-line, rgba(0, 0, 0, .12)); box-shadow: none; font-weight: 600; }`;
   get open() { return !!this.isOpen; }
   attributeChangedCallback(name, _, v) { if (!this.b) return; if (name === 'text') this.tip.textContent = v || ''; else this.b.setAttribute('aria-label', v || 'Help'); }
   render() { const id = 'sk-tip-' + ++count; return `<div class="tip" role="tooltip" id="${id}" part="tip">${esc(this.getAttribute('text') || 'Helpful hint!')}</div><button class="help" type="button" part="button" aria-describedby="${id}" aria-label="${esc(this.getAttribute('label') || 'Help')}"><slot>?</slot></button>`; }
@@ -27,13 +32,34 @@ class SakugaTooltip extends fx.Base {
     b.addEventListener('keydown', (e) => { if (e.key === 'Escape') this.show(false); });
   }
   show(on = true) {
-    if (on === this.isOpen) return; this.isOpen = on; this.s.to = on ? 1 : 0; this.s.d = on ? 15 : 34; if (!on) return; this.bs.s.v += 2;
+    if (on === this.isOpen) return; this.isOpen = on;
+    if (fx.glass) {
+      this.tip.style.transform = '';
+      this.tip.classList.toggle('on', on);
+      return;
+    }
+    this.wake();
+    this.s.to = on ? 1 : 0; this.s.d = on ? 15 : 34; if (!on) return; this.bs.s.v += 2;
     later(120, () => { if (!this.isOpen) return; const c = at(this.tip), q = at(this.b);
       puff(c.x - c.w / 2 - 8, c.y - 12, { size: 8, n: 4, vx: -14, vy: -10, life: 0.8 }); puff(c.x + c.w / 2 + 10, c.y + 12, { size: 8, n: 4, vx: 14, vy: -6, life: 0.8 }); puff(c.x - c.w / 2 - 4, c.y + 22, { size: 5, n: 3, vx: -10, life: 0.6 });
       ticks(c.x + c.w / 2 - 2, c.y - c.h / 2 - 6, { dir: -1.0, n: 3, r: 5, len: 16, fan: 0.36, life: 0.5 }); ring(q.x, q.y - q.h / 2 - 3, { rx: 22, ry: 5, life: 0.5, w: 3 }); sfx('kachi', c.x + 6, c.y - 46, { size: 96, rot: -0.08, life: 0.8, ...hollow() }); });
   }
   hide() { this.show(false); }
-  frame(dt) { this.bs.step(dt); const y = Math.max(0, this.s.step(dt)); this.tip.style.transform = `scale(${y}) rotate(${(1 - y) * -10}deg)`; }
+  onStyleChange(glass) {
+    if (!this.tip) return;
+    if (glass) {
+      this.sleep();
+      this.s.x = this.s.to = this.isOpen ? 1 : 0; this.s.v = 0;
+      this.bs?.reset?.();
+      this.tip.style.transform = '';
+      this.tip.classList.toggle('on', !!this.isOpen);
+      return;
+    }
+    this.tip.classList.remove('on');
+    this.s.x = this.s.to = this.isOpen ? 1 : 0; this.s.v = 0;
+    this.frame(0);
+  }
+  frame(dt) { if (fx.glass) return false; this.bs.step(dt); const y = Math.max(0, this.s.step(dt)); this.tip.style.transform = `scale(${y}) rotate(${(1 - y) * -10}deg)`; }
 }
 fx.define('sakuga-tooltip', SakugaTooltip);
 }

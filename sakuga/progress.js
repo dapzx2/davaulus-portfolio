@@ -21,18 +21,38 @@ class SakugaProgress extends fx.Base {
     .bar i { position: relative; display: block; height: 100%; width: calc(var(--v, 0) * 100%); background: var(--sk-fill); }
     .bar i::before, .bar i::after { content: ""; position: absolute; top: 5px; height: 11px; width: 9px; background: #fff; border-radius: 2px; transform: skewX(-28deg); left: 22px; opacity: .92; }
     .bar i::after { left: 37px; width: 6px; }
-    .pct { display: table; margin: 64px auto 0; padding: 3px 13px 4px; border: 2.5px solid var(--sk-ink); background: var(--sk-card); box-shadow: 5px 5px 0 var(--sk-fill); transform: skewX(-12deg); font: italic 900 21px/1.1 "Marker Felt", "Chalkboard SE", "Comic Sans MS", -apple-system, "Segoe UI", sans-serif; letter-spacing: -.01em; white-space: nowrap; will-change: transform; }`;
+    .pct { display: table; margin: 64px auto 0; padding: 3px 13px 4px; border: 2.5px solid var(--sk-ink); background: var(--sk-card); box-shadow: 5px 5px 0 var(--sk-fill); transform: skewX(-12deg); font: italic 900 21px/1.1 "Marker Felt", "Chalkboard SE", "Comic Sans MS", -apple-system, "Segoe UI", sans-serif; letter-spacing: -.01em; white-space: nowrap; will-change: transform; }
+    :host(.sk-glass) .prog { padding-top: 0; }
+    :host(.sk-glass) .bar { height: 10px; border: 0; border-radius: 999px; background: var(--sk-track, rgba(120, 120, 128, .2)); }
+    :host(.sk-glass) .bar i { border-radius: 999px; transition: width 200ms cubic-bezier(.22, 1, .36, 1); }
+    :host(.sk-glass) .bar i::before, :host(.sk-glass) .bar i::after { display: none; }
+    :host(.sk-glass) .pct { margin: 10px auto 0; padding: 0; border: 0; background: none; box-shadow: none; transform: none !important; font: 600 13px/1.2 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; color: var(--sk-dim); }`;
   get value() { return this.goal; }
   get done() { return !!this.doneAt; }
   attributeChangedCallback(name, _, v) { if (!this.box) return; if (name === 'value') this.set(v === null ? 0 : +v); else this.box.setAttribute('aria-label', v || 'Loading'); }
   render() { return `<div class="prog" role="progressbar" part="progress" aria-label="${esc(this.getAttribute('label') || 'Loading')}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="bar" part="bar"><i></i></div><span class="pct" part="label">0%</span></div>`; }
   // progress from 0 to 1. The bar eases toward it, so a jump still gets ridden. instant goes straight there.
+  syncGlass() {
+    if (!this.box) return;
+    this.p = this.goal;
+    const justDone = !this.doneAt && this.p >= 1;
+    if (justDone) { this.doneAt = 1; this.emit('sakuga:done'); }
+    const n = this.doneAt ? 100 : Math.floor(this.p * 100);
+    const key = this.doneAt ? (this.getAttribute('done-label') || 'Complete ✓') : n + '%';
+    this.lastPct = key;
+    this.pct.textContent = key;
+    this.pct.style.transform = 'none';
+    this.box.style.setProperty('--v', this.p);
+    this.box.setAttribute('aria-valuenow', n);
+  }
   set(n, instant) {
     n = clamp(+n || 0); if (this.doneAt && n >= 1) return;
     if (n < this.p - 0.001 || instant) { if (n < this.p) this.clear(); this.p = n; }
     this.goal = n;
+    if (fx.glass) { this.syncGlass(); return; }
+    this.wake();
   }
-  reset() { this.clear(); this.p = 0; this.goal = 0; }
+  reset() { this.clear(); this.p = 0; this.goal = 0; if (fx.glass) this.syncGlass(); }
   clear() { this.doneAt = 0; this.said = false; }
   setup() {
     this.box = this.$('.prog'); this.bar = this.$('.bar'); this.pct = this.$('.pct'); this.back = this.backLayer();
@@ -41,12 +61,23 @@ class SakugaProgress extends fx.Base {
     this.peb = [0.14, 0.31, 0.5, 0.69, 0.87].map((u) => ({ u, s: rnd(3.4, 5.6), ph: rnd(6.28), rot: rnd(-0.5, 0.5), lift: new Spring(0, 70, 7), pts: [[-1, 0.4], [-0.5, -0.8], [0.5, -1], [1, 0.1], [0.3, 0.9]].map(([x, y]) => [x * rnd(0.8, 1.2), y * rnd(0.8, 1.2)]) }));
     this.size = new Spring(0, 90, 13); this.lag = new Spring(0, 120, 16); this.ck = new Spring(0, 260, 13); this.tag = new Spring(1, 500, 13); this.rest = new Spring(0, 160, 14);
     this.box.addEventListener('click', () => { if (this.hasAttribute('demo')) this.reset(); });
+    if (fx.glass) this.syncGlass();
   }
-  connectedCallback() { super.connectedCallback(); if (this.ready && !this.layer) this.layer = persist((k, tt, dt) => this.paint(tt, dt)); }
+  connectedCallback() { super.connectedCallback(); if (!fx.glass && this.ready && !this.layer) this.layer = persist((k, tt, dt) => this.paint(tt, dt)); }
   disconnectedCallback() { super.disconnectedCallback(); if (this.layer) { this.layer.dead = true; this.layer = null; } }
+  onStyleChange(glass) {
+    if (glass) {
+      this.sleep();
+      if (this.layer) { this.layer.dead = true; this.layer = null; }
+      this.syncGlass();
+      return;
+    }
+    if (this.isConnected && this.ready && !this.layer) this.layer = persist((k, tt, dt) => this.paint(tt, dt));
+    this.wake();
+  }
   // the ground, the pebbles, the cloud and the check: drawn every frame on the effects layer
   paint(tt, dt) {
-    if (!this.vis) return; const g = fx.g, P = fx.P, b = at(this.bar), L = b.x - b.w / 2, R = b.x + b.w / 2, p = this.p, done = this.doneAt, lead = L + 4 + (b.w - 8) * p, cy = b.y, gy = cy + b.h / 2 + 30;
+    if (fx.glass || !this.vis) return; const g = fx.g, P = fx.P, b = at(this.bar), L = b.x - b.w / 2, R = b.x + b.w / 2, p = this.p, done = this.doneAt, lead = L + 4 + (b.w - 8) * p, cy = b.y, gy = cy + b.h / 2 + 30;
     const reach = clamp(p * 1.25 + (done ? 1 : 0)), gx1 = lerp(L + 10, R - 10, reach);   // the ground draws itself out under the fill
     if (reach > 0.02) { g.strokeStyle = P.line; g.lineWidth = 1.4; g.beginPath(); g.moveTo(L + 10, gy); g.lineTo(gx1, gy); for (let x = L + 26; x < gx1 - 6; x += 37) { g.moveTo(x, gy); g.lineTo(x + 3, gy - 4); g.moveTo(x + 5, gy); g.lineTo(x + 6.5, gy - 2.5); } g.stroke(); }
     for (const q of this.peb) {   // a pebble lifts when the edge goes over it and drops when the load is done
@@ -67,6 +98,7 @@ class SakugaProgress extends fx.Base {
       const s = 15 * (0.9 + 0.1 * Math.sin(tt * 5)), q = s * 0.14, sp = new Path2D(); g.translate(74, 28); sp.moveTo(0, -s); sp.quadraticCurveTo(q, -q, s * 0.75, 0); sp.quadraticCurveTo(q, q, 0, s); sp.quadraticCurveTo(-q, q, -s * 0.75, 0); sp.quadraticCurveTo(-q, -q, 0, -s); g.fillStyle = P.fill; g.fill(sp); g.strokeStyle = P.ink; g.lineWidth = 2.4; g.stroke(sp); g.restore(); }
   }
   frame(dt) {
+    if (fx.glass) return false;
     this.t += dt; const r = this.box.getBoundingClientRect(); this.vis = r.bottom > -80 && r.top < innerHeight + 80;
     const demo = this.hasAttribute('demo');
     if (demo && !this.doneAt) this.goal = Math.min(1, this.goal + dt * (0.14 + 0.115 * Math.sin(this.t * 2.1) + 0.07 * Math.sin(this.t * 4.7)));   // it loads in surges, not at one speed

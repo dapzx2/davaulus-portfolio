@@ -22,7 +22,13 @@ class SakugaSlider extends fx.Base {
     .val::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -5px; border: 5px solid transparent; border-top: 7px solid var(--sk-ink); }
     input { position: absolute; inset: -8px 0; width: 100%; height: calc(100% + 16px); margin: 0; opacity: 0; cursor: ew-resize; }
     input:disabled { cursor: not-allowed; } :host([disabled]) .sld { opacity: .5; }
-    .sld:has(input:focus-visible) { outline: 2.5px solid var(--sk-acc); outline-offset: 6px; border-radius: 8px; }`;
+    .sld:has(input:focus-visible) { outline: 2.5px solid var(--sk-acc); outline-offset: 6px; border-radius: 8px; }
+    :host(.sk-glass) { margin: 0; }
+    :host(.sk-glass) .val { display: none; }
+    :host(.sk-glass) .trk { top: 20px; height: 6px; border: 0; border-radius: 999px; background: var(--sk-track, rgba(120, 120, 128, .2)); }
+    :host(.sk-glass) .trk i { width: calc(var(--v, 0) * (100% - 28px) + 14px); border-radius: 999px; background: var(--sk-pri); }
+    :host(.sk-glass) .th { top: 9px; width: 28px; height: 28px; border: 1px solid rgba(0, 0, 0, .08); background: #ffffff; box-shadow: 0 3px 8px rgba(0, 0, 0, .16), 0 .5px 1px rgba(0, 0, 0, .1); transform-origin: 50% 50% !important; }
+    :host(.sk-glass) .sld:has(input:focus-visible) { outline: 2px solid var(--sk-acc); outline-offset: 4px; }`;
   get value() { return this.r ? this.r.value : this.getAttribute('value') || '50'; }
   set value(v) { if (this.r) { this.r.value = v; this.sync(); } else this.setAttribute('value', v); }
   get valueAsNumber() { return +this.value; }
@@ -43,14 +49,27 @@ class SakugaSlider extends fx.Base {
   }
   frac() { const r = this.r, lo = +r.min || 0, hi = r.max === '' ? 100 : +r.max; return hi > lo ? (+r.value - lo) / (hi - lo) : 0; }
   measure() { this.boxW = Math.max(0, (this.box?.clientWidth || 230) - 28); this.valW = this.val?.offsetWidth || 46; }
-  sync() { this.s.to = this.frac(); this.val.textContent = this.r.value + (this.getAttribute('unit') ?? '%'); this.valW = this.val.offsetWidth || this.valW || 46; this.lastKey = ''; this.internals.setFormValue(this.r.value); this.wake(); }
+  syncGlass() {
+    const f = clamp(this.frac());
+    this.s.x = this.s.to = f; this.s.v = 0; this.peak = 0; this.acc = 0; this.lastKey = '';
+    this.th.style.transformOrigin = '50% 50%';
+    this.th.style.transform = `translateX(${(f * this.boxW).toFixed(2)}px)`;
+    this.box.style.setProperty('--v', f.toFixed(4));
+  }
+  sync() {
+    this.val.textContent = this.r.value + (this.getAttribute('unit') ?? '%');
+    this.internals.setFormValue(this.r.value);
+    if (fx.glass) { this.syncGlass(); return; }
+    this.s.to = this.frac(); this.valW = this.val.offsetWidth || this.valW || 46; this.lastKey = ''; this.wake();
+  }
   setup() {
     const box = this.box = this.$('.sld'), r = this.r = this.$('input'); this.th = this.$('.th'); this.val = this.$('.val');
     this.s = new Spring(0, 420, 30); this.boxW = 202; this.valW = 46; this.lastKey = ''; this.acc = 0; this.peak = 0; this.said = 0; this.t = 0;
     this.measure(); this.sync(); this.s.x = this.s.to;
-    new ResizeObserver(() => { this.measure(); this.lastKey = ''; this.wake(); }).observe(box);
+    new ResizeObserver(() => { this.measure(); this.lastKey = ''; if (fx.glass) this.syncGlass(); else this.wake(); }).observe(box);
     r.addEventListener('input', () => this.sync());
     r.addEventListener('change', () => {
+      if (fx.glass) { this.peak = 0; this.dispatchEvent(new Event('change', { bubbles: true })); return; }
       this.wake();
       const c = at(this.th), dir = Math.sign(this.peak) || 1;
       if (Math.abs(this.peak) > 1.3) { slash(c.x + dir * 34, c.y, { len: 150, ang: dir > 0 ? 0 : Math.PI, thick: 12, life: 0.5, col: fx.P.accent }); burst(c.x + dir * 4, c.y, { r: 24, spikes: 11, life: 0.28 }); shards(c.x + dir * 10, c.y, { n: 4, size: 4, dir: dir > 0 ? 0 : Math.PI, arc: 2.4 }); ticks(c.x + dir * 52, c.y - 30, { dir: dir > 0 ? -0.6 : -2.5, n: 3, r: 4, len: 10 });
@@ -59,7 +78,14 @@ class SakugaSlider extends fx.Base {
       this.peak = 0; this.dispatchEvent(new Event('change', { bubbles: true }));
     });
   }
+  onStyleChange(glass) {
+    if (!this.r) return;
+    this.measure();
+    if (glass) { this.sleep(); this.syncGlass(); return; }
+    this.sync(); this.s.x = this.s.to; this.s.v = 0; this.frame(0);
+  }
   frame(dt) {
+    if (fx.glass) return false;
     this.t += dt; const W = this.boxW, x = this.s.step(dt), v = this.s.v, st = 1 + Math.min(1.5, Math.abs(v) * 0.3);
     const key = `${x.toFixed(4)}:${v.toFixed(2)}:${this.valW}:${W}`;
     if (key !== this.lastKey) {
